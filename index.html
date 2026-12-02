@@ -12,7 +12,7 @@
     <div class="header-top">
       <div class="brand">
         <h1>심해 초고대 아종족 언어 포털</h1>
-        <p>문법 백서 v3.0 · 생성기 · 번역기 · 150음절 문자 시트</p>
+        <p>문법 백서 v3.0 · 생성기 · 번역기 · IPA 음성 합성</p>
       </div>
       <button class="sync-badge" id="openSyncModalBtn">⚙ 시트 연동 설정</button>
     </div>
@@ -191,29 +191,44 @@
       </div>
 
       <div class="card">
-        <h2>4. SOV 기초 회화 예문 5선</h2>
+        <h2>4. SOV 기초 회화 예문 5선 (클릭 시 발음 재생)</h2>
         <div class="example-item">
-          <div class="conlang">Ka-skaa fxatii-fkoa ha-ppi-tsu?</div>
+          <div class="ex-top">
+            <div class="conlang">Ka-skaa fxatii-fkoa ha-ppi-tsu?</div>
+            <button type="button" class="speak-mini-btn" data-speak="Ka-skaa fxatii-fkoa ha-ppi-tsu?">🔊</button>
+          </div>
           <div class="gloss">너-DAT 빛-NOM.무단 있다-현재-의문</div>
           <div class="ko">1. 너에게 빛(발광)이 있느냐? (심해 인삿말)</div>
         </div>
         <div class="example-item">
-          <div class="conlang">Cho sputa-fkoa shko ha-ppi-tsu? Pke-kaa spuxa-ppi-phe!</div>
+          <div class="ex-top">
+            <div class="conlang">Cho sputa-fkoa shko ha-ppi-tsu? Pke-kaa spuxa-ppi-phe!</div>
+            <button type="button" class="speak-mini-btn" data-speak="Cho sputa-fkoa shko ha-ppi-tsu? Pke-kaa spuxa-ppi-phe!">🔊</button>
+          </div>
           <div class="gloss">저 석판-NOM.무단 무엇 이다-현재-의문? 우리-NOM.생복 읽다-현재-청유</div>
           <div class="ko">2. 저 석판은 무엇이냐? 우리 함께 읽자!</div>
         </div>
         <div class="example-item">
-          <div class="conlang">Capiksii sputa-fkoa stxapo-ksae khusa-sphae fxa-kki.</div>
+          <div class="ex-top">
+            <div class="conlang">Capiksii sputa-fkoa stxapo-ksae khusa-sphae fxa-kki.</div>
+            <button type="button" class="speak-mini-btn" data-speak="Capiksii sputa-fkoa stxapo-ksae khusa-sphae fxa-kki.">🔊</button>
+          </div>
           <div class="gloss">신성한 석판-NOM.무단 심해도시-GEN.생복 사람-ACC.생복 비추다-과거</div>
           <div class="ko">3. 신성한 석판이 심해 도시의 사람들을 비추었다(기록했다).</div>
         </div>
         <div class="example-item">
-          <div class="conlang">Th'o ka-kaa caxa-skoa ca-kki-xtsu? Phokko-skoa ha-ppi-xe!</div>
+          <div class="ex-top">
+            <div class="conlang">Th'o ka-kaa caxa-skoa ca-kki-xtsu? Phokko-skoa ha-ppi-xe!</div>
+            <button type="button" class="speak-mini-btn" data-speak="Th'o ka-kaa caxa-skoa ca-kki-xtsu? Phokko-skoa ha-ppi-xe!">🔊</button>
+          </div>
           <div class="gloss">언제 너-NOM.생단 신전-DAT.무단 가다-과거-부정의문? 이곳-DAT 있다-현재-명령</div>
           <div class="ko">4. 언제 네가 신전으로 가지 않았느냐? 이곳에 있어라!</div>
         </div>
         <div class="example-item">
-          <div class="conlang">Pa-ksii khusa-kaa ksuksa-sphoa fxa-tti-xtu.</div>
+          <div class="ex-top">
+            <div class="conlang">Pa-ksii khusa-kaa ksuksa-sphoa fxa-tti-xtu.</div>
+            <button type="button" class="speak-mini-btn" data-speak="Pa-ksii khusa-kaa ksuksa-sphoa fxa-tti-xtu.">🔊</button>
+          </div>
           <div class="gloss">나-전형격 사람-NOM.생단 역병/저주-ACC.무단 비추다-미래-부정</div>
           <div class="ko">5. 나의 동족은 저주를 비추지(퍼뜨리지) 않을 것이다.</div>
         </div>
@@ -225,7 +240,14 @@
     ========================================== -->
     <section class="tab-panel" id="tab-generator">
       <div class="card">
-        <h2>음운 규칙 기반 랜덤 단어 생성기</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h2 style="margin:0;">음운 규칙 기반 랜덤 단어 생성기</h2>
+          <select id="voicePitchSelect" style="width:auto; padding:5px 8px; font-size:0.76rem;">
+            <option value="105">심해 공명 저음 (105Hz)</option>
+            <option value="135" selected>표준 발성 (135Hz)</option>
+            <option value="170">고주파 파동 (170Hz)</option>
+          </select>
+        </div>
         <p class="desc">음절 빈도(1음절 30%, 2음절 50%, 3음절 15%, 4음절 5%), 장모음 2음절 계산, 자음군 희소 가중치가 자동 적용됩니다.</p>
 
         <div class="gen-box">
@@ -235,7 +257,10 @@
           <div class="dup-warn" id="dupWarn">⚠ 이미 단어장에 등록된 단어입니다!</div>
         </div>
 
-        <button class="btn-primary" id="generateBtn">새 단어 생성하기</button>
+        <div class="action-row">
+          <button class="btn-primary" id="generateBtn" style="flex:2;">새 단어 생성하기</button>
+          <button class="btn-secondary" id="speakGenBtn" style="flex:1;">🔊 발음 듣기</button>
+        </div>
       </div>
 
       <div class="card">
@@ -291,6 +316,7 @@
             <thead>
               <tr>
                 <th>단어</th>
+                <th>듣기</th>
                 <th>IPA</th>
                 <th>품사</th>
                 <th>뜻</th>
@@ -309,7 +335,7 @@
     <section class="tab-panel" id="tab-translator">
       <div class="card">
         <h2>1. 시트 연동 자동 번역기 (한국어 → 심해어)</h2>
-        <p class="desc">구글 시트 단어장에 등록된 어휘와 확정 문법을 바탕으로 한국어 문장을 분석합니다. (단수/복수는 <code>~들</code> 표기로 구분하며, <code>-</code> 하이픈 포함/제거 표기를 선택할 수 있습니다.)</p>
+        <p class="desc">구글 시트 단어장에 등록된 어휘와 확정 문법을 바탕으로 한국어 문장을 분석하고 IPA 음성을 합성합니다.</p>
 
         <textarea id="koInput" rows="2" placeholder="예: 나는 신성한 석판을 읽었다 / 너에게 빛이 있느냐? / 우리들은 신전으로 가자"></textarea>
 
@@ -329,9 +355,12 @@
         </div>
 
         <div class="gen-box" style="margin-top:14px; text-align:left;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div class="trans-out" id="transResultText">—</div>
-            <button class="sync-badge" id="copyTransBtn">📋 복사</button>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button class="sync-badge connected" id="speakTransBtn">🔊 듣기</button>
+              <button class="sync-badge" id="copyTransBtn">📋 복사</button>
+            </div>
           </div>
           <div class="gen-ipa" id="transIpaText" style="font-size:0.95rem; margin-top:6px;">/ — /</div>
           <div class="gloss-box" id="transGlossText">예시 버튼을 누르거나 문장을 입력해 보세요.</div>
@@ -427,9 +456,12 @@
         </div>
 
         <div class="gen-box" style="margin-top:14px; text-align:left;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div class="trans-out" id="builderResultText">—</div>
-            <button class="sync-badge" id="copyBuilderBtn">📋 복사</button>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button class="sync-badge connected" id="speakBuilderBtn">🔊 듣기</button>
+              <button class="sync-badge" id="copyBuilderBtn">📋 복사</button>
+            </div>
           </div>
           <div class="gen-ipa" id="builderIpaText" style="font-size:0.95rem; margin-top:6px;">/ — /</div>
           <div class="gloss-box" id="builderGlossText">슬롯을 선택하면 문장이 즉시 조립됩니다.</div>
@@ -443,7 +475,7 @@
     <section class="tab-panel" id="tab-script">
       <div class="card">
         <h2>문자 설계 원리: 스와데시 두음 + 이체자</h2>
-        <p class="desc">975개 전체 음절 중 <strong>평음·경음·격음</strong>과 <strong>장단음·이중모음</strong>을 이체자(Allograph)로 묶어 <strong>대표 150음절(30어두 × 5단모음)</strong>만 상형 기호로 디자인합니다. 문법 격조사 16개는 별도 상징 접사로 블록 주변에 결합합니다.</p>
+        <p class="desc">975개 전체 음절 중 <strong>평음·경음·격음</strong>과 <strong>장단음·이중모음</strong>을 이체자(Allograph)로 묶어 <strong>대표 150음절(30어두 × 5단모음)</strong>만 상형 기호로 디자인합니다. 각 음절 카드를 누르면 발음을 들을 수 있습니다.</p>
         <div class="pill-row">
           <div class="pill"><strong>경음 이체자:</strong> 이중선/두꺼운 윤곽</div>
           <div class="pill"><strong>격음 이체자:</strong> 우측 상단 기류 파동</div>

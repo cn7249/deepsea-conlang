@@ -1,7 +1,7 @@
 // ==========================================
 // 0. 구글 시트 웹 앱 URL 설정 (여기에 본인 URL을 고정해 두면 팀원 전원 자동 연동)
 // ==========================================
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw1EV_RGbwGFe_5RgB8dnSvEO5I5zTal5A_C8mCyCOLMiS3DVzxgSUPoR1MtCrPnxh4/exec";
+const DEFAULT_GAS_URL = "";
 
 const INITIAL_WORDS = [
   { word: "fxatii", ipa: "/fxatiː/", pos: "명사 (무생물)", meaning: "빛, 발광", note: "첫음절 fxa → 발광 포자 상형 기호", author: "팀 확정" },
@@ -38,7 +38,7 @@ const TODO_ITEMS = [
 ];
 
 // ==========================================
-// 1. 정자법 ↔ IPA 변환기
+// 1. 정자법 ↔ IPA 변환기 & 토크나이저
 // ==========================================
 const GRAPHEME_TO_IPA = [
   ["th'", "θ"],
@@ -54,41 +54,288 @@ const GRAPHEME_TO_IPA = [
   ["a", "a"], ["e", "e"], ["i", "i"], ["o", "o"], ["u", "u"]
 ];
 
-function orthoToIpa(str) {
-  const clean = str.trim().toLowerCase().replace(/-$/, "");
-  if (!clean) return "/ — /";
+function tokenizePhonemes(str) {
+  const clean = str.trim().toLowerCase().replace(/-/g, "");
+  const tokens = [];
   let i = 0;
-  let out = "";
   while (i < clean.length) {
     let matched = false;
-    for (const [g, ipa] of GRAPHEME_TO_IPA) {
+    for (const [g] of GRAPHEME_TO_IPA) {
       if (clean.startsWith(g, i)) {
-        out += ipa;
+        tokens.push(g);
         i += g.length;
         matched = true;
         break;
       }
     }
     if (!matched) {
-      out += clean[i];
+      tokens.push(clean[i]);
       i += 1;
     }
   }
+  return tokens;
+}
+
+function orthoToIpa(str) {
+  const clean = str.trim().toLowerCase().replace(/-$/, "");
+  if (!clean || clean === "—") return "/ — /";
+  const tokens = tokenizePhonemes(clean);
+  const map = Object.fromEntries(GRAPHEME_TO_IPA);
+  const out = tokens.map(t => map[t] || t).join("");
   return `/${out}/`;
 }
 
 function sentenceToIpa(sentence) {
   const words = sentence.replace(/[?!.,]/g, "").split(/\s+/).filter(Boolean);
   if (!words.length) return "/ — /";
-  const ipaParts = words.map(w => {
-    const clean = w.replace(/-/g, "");
-    return orthoToIpa(clean).replace(/^\/|\/$/g, "");
-  });
+  const ipaParts = words.map(w => orthoToIpa(w).replace(/^\/|\/$/g, ""));
   return `/${ipaParts.join(" ")}/`;
 }
 
 // ==========================================
-// 2. 랜덤 단어 생성 로직
+// 2. Web Audio API 기반 IPA 음소 합성 엔진 (무성 자음 + 5모음 포먼트)
+// ==========================================
+class DeepSeaPhonemeSynth {
+  constructor() {
+    this.ctx = null;
+    this.noiseBuffer = null;
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+      // 2초 분량의 화이트 노이즈 버퍼 생성
+      const length = this.ctx.sampleRate * 2;
+      this.noiseBuffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+      const data = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+
+  playNoise(startTime, duration, freq, q, gainVal, attack = 0.008, release = 0.012) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(freq, startTime);
+    filter.Q.setValueAtTime(q, startTime);
+
+    const amp = this.ctx.createGain();
+    const safeAtk = Math.min(attack, duration * 0.4);
+    const safeRel = Math.min(release, duration * 0.4);
+    amp.gain.setValueAtTime(0.0001, startTime);
+    amp.gain.linearRampToValueAtTime(gainVal, startTime + safeAtk);
+    amp.gain.setValueAtTime(gainVal, startTime + duration - safeRel);
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    src.connect(filter);
+    filter.connect(amp);
+    amp.connect(this.ctx.destination);
+
+    src.start(startTime);
+    src.stop(startTime + duration + 0.01);
+  }
+
+  playVowel(startTime, duration, fStart, fEnd, pitchStart, pitchEnd, crispAttack) {
+    const osc = this.ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(pitchStart, startTime);
+    osc.frequency.linearRampToValueAtTime(pitchEnd, startTime + duration);
+
+    // 성대 원천음 스펙트럼 감쇠 필터
+    const tilt = this.ctx.createBiquadFilter();
+    tilt.type = "lowpass";
+    tilt.frequency.setValueAtTime(1900, startTime);
+    tilt.Q.setValueAtTime(0.7, startTime);
+
+    // 3중 포먼트 필터 (F1, F2, F3)
+    const f1 = this.ctx.createBiquadFilter();
+    const f2 = this.ctx.createBiquadFilter();
+    const f3 = this.ctx.createBiquadFilter();
+    [f1, f2, f3].forEach((f, i) => {
+      f.type = "bandpass";
+      f.Q.setValueAtTime([6.5, 8.5, 11][i], startTime);
+    });
+
+    f1.frequency.setValueAtTime(fStart[0], startTime);
+    f2.frequency.setValueAtTime(fStart[1], startTime);
+    f3.frequency.setValueAtTime(fStart[2], startTime);
+
+    if (fEnd) {
+      f1.frequency.linearRampToValueAtTime(fEnd[0], startTime + duration * 0.85);
+      f2.frequency.linearRampToValueAtTime(fEnd[1], startTime + duration * 0.85);
+      f3.frequency.linearRampToValueAtTime(fEnd[2], startTime + duration * 0.85);
+    }
+
+    const g1 = this.ctx.createGain(); g1.gain.value = 1.0;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.52;
+    const g3 = this.ctx.createGain(); g3.gain.value = 0.24;
+
+    const master = this.ctx.createGain();
+    const atk = crispAttack ? 0.005 : 0.016;
+    const rel = 0.024;
+    master.gain.setValueAtTime(0.0001, startTime);
+    master.gain.linearRampToValueAtTime(0.42, startTime + atk);
+    master.gain.setValueAtTime(0.42, startTime + duration - rel);
+    master.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(tilt);
+    tilt.connect(f1); tilt.connect(f2); tilt.connect(f3);
+    f1.connect(g1); f2.connect(g2); f3.connect(g3);
+    g1.connect(master); g2.connect(master); g3.connect(master);
+    master.connect(this.ctx.destination);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.01);
+  }
+
+  speak(rawText) {
+    const text = (rawText || "").trim();
+    if (!text || text === "—") return;
+
+    this.ensureContext();
+    const basePitch = Number(document.getElementById("voicePitchSelect")?.value || 135);
+    const isQuestion = text.endsWith("?");
+    const words = text.replace(/[?!.,]/g, "").split(/\s+/).filter(Boolean);
+
+    const FORMANTS = {
+      a: [760, 1260, 2500],
+      e: [500, 1860, 2550],
+      i: [300, 2320, 3000],
+      o: [450, 840, 2400],
+      u: [320, 740, 2300]
+    };
+
+    const DIPHTHONGS = {
+      ae: [FORMANTS.a, FORMANTS.e],
+      oa: [FORMANTS.o, FORMANTS.a],
+      oe: [FORMANTS.o, FORMANTS.e]
+    };
+
+    let t = this.ctx.currentTime + 0.04;
+    let prevTense = false;
+
+    words.forEach((word, wIdx) => {
+      const tokens = tokenizePhonemes(word);
+      const isLastWord = wIdx === words.length - 1;
+
+      tokens.forEach((tok, idx) => {
+        const isFinalToken = isLastWord && idx >= tokens.length - 2;
+
+        // 1) 단모음 / 장모음
+        const baseVowel = tok[0];
+        if (FORMANTS[baseVowel] && (tok.length === 1 || tok === baseVowel + baseVowel)) {
+          const isLong = tok.length === 2;
+          const dur = isLong ? 0.25 : 0.135;
+          const pStart = basePitch * (1 - wIdx * 0.02);
+          const pEnd = isFinalToken
+            ? (isQuestion ? basePitch * 1.32 : basePitch * 0.80)
+            : pStart * 0.96;
+
+          this.playVowel(t, dur, FORMANTS[baseVowel], null, pStart, pEnd, prevTense);
+          t += dur + 0.008;
+          prevTense = false;
+          return;
+        }
+
+        // 2) 이중모음 (ae, oa, oe)
+        if (DIPHTHONGS[tok]) {
+          const dur = 0.22;
+          const pStart = basePitch * (1 - wIdx * 0.02);
+          const pEnd = isFinalToken
+            ? (isQuestion ? basePitch * 1.32 : basePitch * 0.80)
+            : pStart * 0.96;
+
+          this.playVowel(t, dur, DIPHTHONGS[tok][0], DIPHTHONGS[tok][1], pStart, pEnd, prevTense);
+          t += dur + 0.008;
+          prevTense = false;
+          return;
+        }
+
+        // 3) 파열음 (평음 / 경음 / 격음)
+        const plosiveSpec = {
+          p:  { closure: 0.042, burstFreq: 780,  q: 1.5, vot: 0.020, votGain: 0.14, tense: false },
+          pp: { closure: 0.072, burstFreq: 920,  q: 1.8, vot: 0.004, votGain: 0.05, tense: true  },
+          ph: { closure: 0.042, burstFreq: 780,  q: 1.5, vot: 0.062, votGain: 0.28, tense: false },
+          t:  { closure: 0.042, burstFreq: 3300, q: 2.0, vot: 0.020, votGain: 0.14, tense: false },
+          tt: { closure: 0.072, burstFreq: 3600, q: 2.4, vot: 0.004, votGain: 0.05, tense: true  },
+          th: { closure: 0.042, burstFreq: 3300, q: 2.0, vot: 0.062, votGain: 0.28, tense: false },
+          k:  { closure: 0.045, burstFreq: 1650, q: 2.4, vot: 0.024, votGain: 0.15, tense: false },
+          kk: { closure: 0.075, burstFreq: 1850, q: 2.8, vot: 0.004, votGain: 0.05, tense: true  },
+          kh: { closure: 0.045, burstFreq: 1650, q: 2.4, vot: 0.065, votGain: 0.30, tense: false }
+        };
+
+        if (plosiveSpec[tok]) {
+          const s = plosiveSpec[tok];
+          t += s.closure;
+          this.playNoise(t, 0.015, s.burstFreq, s.q, 0.32, 0.002, 0.004);
+          t += 0.014;
+          if (s.vot > 0.008) {
+            this.playNoise(t, s.vot, 1150, 0.9, s.votGain, 0.004, 0.010);
+          }
+          t += s.vot;
+          prevTense = s.tense;
+          return;
+        }
+
+        // 4) 파찰음 (ts, c, cc, ch, tc)
+        const affricateSpec = {
+          ts: { closure: 0.038, fricDur: 0.065, freq: 6500, q: 3.0, gain: 0.28, asp: 0.010, tense: false },
+          c:  { closure: 0.038, fricDur: 0.055, freq: 3600, q: 2.8, gain: 0.26, asp: 0.015, tense: false },
+          cc: { closure: 0.068, fricDur: 0.065, freq: 3900, q: 3.5, gain: 0.34, asp: 0.000, tense: true  },
+          ch: { closure: 0.038, fricDur: 0.050, freq: 3600, q: 2.8, gain: 0.26, asp: 0.052, tense: false },
+          tc: { closure: 0.038, fricDur: 0.065, freq: 2650, q: 2.3, gain: 0.27, asp: 0.012, tense: false }
+        };
+
+        if (affricateSpec[tok]) {
+          const a = affricateSpec[tok];
+          t += a.closure;
+          this.playNoise(t, a.fricDur, a.freq, a.q, a.gain, 0.004, 0.010);
+          t += a.fricDur;
+          if (a.asp > 0) {
+            this.playNoise(t, a.asp, 1150, 0.9, 0.24, 0.004, 0.008);
+            t += a.asp;
+          }
+          prevTense = a.tense;
+          return;
+        }
+
+        // 5) 마찰음 (f, th', s, ss, sh, x, h)
+        const fricativeSpec = {
+          "f":   { dur: 0.075, freq: 1650, q: 0.7, gain: 0.17, tense: false },
+          "th'": { dur: 0.080, freq: 5200, q: 1.1, gain: 0.18, tense: false },
+          "s":   { dur: 0.085, freq: 6600, q: 3.2, gain: 0.29, tense: false },
+          "ss":  { dur: 0.115, freq: 7000, q: 4.2, gain: 0.37, tense: true  },
+          "sh":  { dur: 0.085, freq: 2750, q: 2.4, gain: 0.28, tense: false },
+          "x":   { dur: 0.085, freq: 1250, q: 2.2, gain: 0.26, tense: false },
+          "h":   { dur: 0.075, freq: 1100, q: 0.9, gain: 0.21, tense: false }
+        };
+
+        if (fricativeSpec[tok]) {
+          const f = fricativeSpec[tok];
+          this.playNoise(t, f.dur, f.freq, f.q, f.gain, 0.010, 0.012);
+          t += f.dur;
+          prevTense = f.tense;
+        }
+      });
+
+      // 단어 간 휴지기
+      t += 0.085;
+    });
+  }
+}
+
+const synth = new DeepSeaPhonemeSynth();
+
+// ==========================================
+// 3. 랜덤 단어 생성 로직
 // ==========================================
 const CONFIG = {
   syllableWeights: [
@@ -157,7 +404,7 @@ function generateWord() {
 }
 
 // ==========================================
-// 3. 단어장 상태 관리 및 Google Sheets 연동
+// 4. 단어장 상태 관리 및 Google Sheets 연동
 // ==========================================
 let dictionary = [];
 let gasUrl = localStorage.getItem("conlang_gas_url") || DEFAULT_GAS_URL;
@@ -221,6 +468,7 @@ function renderDictionary() {
   tbody.innerHTML = filtered.map(item => `
     <tr>
       <td><code>${item.word}</code></td>
+      <td><button type="button" class="speak-mini-btn" data-speak="${item.word}" title="발음 듣기">🔊</button></td>
       <td style="color:var(--ipa);">${item.ipa}</td>
       <td>${item.pos}</td>
       <td style="text-align:left; font-weight:600;">${item.meaning}</td>
@@ -237,7 +485,7 @@ function checkDuplicate(word) {
 }
 
 // ==========================================
-// 4. 문법 엔진 (격변화 헬퍼 · 한국어→심해어 번역기 · 문장 조립기)
+// 5. 문법 엔진 (한국어→심해어 번역기 · 문장 조립기)
 // ==========================================
 const CASE_TABLE = {
   nom: { animate: { sg: "kaa",  pl: "kae"  }, inanimate: { sg: "fkoa", pl: "fkoe" } },
@@ -276,9 +524,7 @@ const INVARIABLE_WORDS = [
 
 function inflectNominal(stem, anim, num, caseType, useHyphen) {
   const joiner = useHyphen ? "-" : "";
-  if (caseType === "typ") {
-    return `${stem}${joiner}ksii`;
-  }
+  if (caseType === "typ") return `${stem}${joiner}ksii`;
   const suffix = CASE_TABLE[caseType][anim][num];
   return `${stem}${joiner}${suffix}`;
 }
@@ -288,7 +534,6 @@ function buildNounLookup() {
   PRONOUN_LEXICON.forEach(p => {
     p.ko.forEach(k => entries.push({ ko: k, stem: p.stem, anim: p.anim, fixedNum: p.num, isPronoun: true }));
   });
-
   dictionary.forEach(item => {
     if (!item.pos.includes("명사")) return;
     const anim = item.pos.includes("무생물") ? "inanimate" : "animate";
@@ -298,8 +543,6 @@ function buildNounLookup() {
       entries.push({ ko: m, stem, anim, fixedNum: null, isPronoun: false });
     });
   });
-
-  // 긴 단어 우선 매칭 (예: '심해 도시'가 '심해'보다 먼저 매칭되도록)
   return entries.sort((a, b) => b.ko.length - a.ko.length);
 }
 
@@ -352,7 +595,6 @@ function translateKoreanSentence(rawText, useHyphen) {
   tokens.forEach((tok, idx) => {
     const isLast = idx === tokens.length - 1;
 
-    // 1) 불변 지시사·의문사·형용사 우선 확인
     const modMatch = modList.find(m => m.ko === tok);
     if (modMatch && !isLast) {
       outWords.push(modMatch.word);
@@ -360,18 +602,15 @@ function translateKoreanSentence(rawText, useHyphen) {
       return;
     }
 
-    // 2) 서술어(마지막 어절) 분석
     if (isLast) {
       let tense = "ppi";
       let tenseLabel = "현재";
       let mood = "";
       let moodLabel = "";
 
-      // 부정 판별
       const isNeg = /(지\s*않|않았|않는|않을|못했|못한|없다|없었|없느냐|없니)/.test(tok) ||
                     (idx > 0 && /(안|못|가지|읽지|비추지|있지)$/.test(tokens[idx - 1]));
 
-      // 시제 판별
       if (/(았|었|였|했)/.test(tok)) {
         tense = "kki";
         tenseLabel = "과거";
@@ -380,7 +619,6 @@ function translateKoreanSentence(rawText, useHyphen) {
         tenseLabel = "미래";
       }
 
-      // 서법 판별
       if (/(자)$/.test(tok)) {
         mood = "phe";
         moodLabel = "청유";
@@ -402,9 +640,7 @@ function translateKoreanSentence(rawText, useHyphen) {
         moodLabel = "의문";
       }
 
-      // 동사 어간 매칭
       let matchedVerb = verbList.find(v => tok.startsWith(v.koRoot));
-      // 앞 어절이 '읽지 / 가지 / 비추지 / 있지' 형태일 경우 앞 어절에서 동사 어간 복원
       if (!matchedVerb && idx > 0) {
         const prevClean = tokens[idx - 1].replace(/지$/, "");
         matchedVerb = verbList.find(v => prevClean.startsWith(v.koRoot));
@@ -427,7 +663,6 @@ function translateKoreanSentence(rawText, useHyphen) {
       }
     }
 
-    // 3) 명사 / 대명사 + 한국어 조사 분리
     const particleRules = [
       { re: /(에게서|에게|한테|께|으로|로)$/, caseType: "dat", label: "여격" },
       { re: /(을|를)$/, caseType: "acc", label: "대격" },
@@ -448,7 +683,6 @@ function translateKoreanSentence(rawText, useHyphen) {
       }
     }
 
-    // 복수형 '~들' 처리
     let isPlural = false;
     if (core.endsWith("들") && core.length > 1) {
       isPlural = true;
@@ -467,7 +701,6 @@ function translateKoreanSentence(rawText, useHyphen) {
       return;
     }
 
-    // 4) 미등록 단어 처리
     outWords.push(`[${tok}]`);
     glossList.push(`[미등록: ${tok}]`);
   });
@@ -481,7 +714,7 @@ function translateKoreanSentence(rawText, useHyphen) {
 }
 
 // ==========================================
-// 5. 문장 블록 조립기 (Builder) 연동
+// 6. 문장 블록 조립기 (Builder) 연동
 // ==========================================
 function populateBuilderSelects() {
   const nominalOptions = ['<option value="">(생략)</option>'];
@@ -501,7 +734,6 @@ function populateBuilderSelects() {
   document.getElementById("bDatWord").innerHTML = optHtml;
   document.getElementById("bObjWord").innerHTML = optHtml;
 
-  // 형용사/지시사 옵션
   const adjOptions = ['<option value="">(수식어 없음)</option>', '<option value="pho">pho (이~)</option>', '<option value="cho">cho (저~)</option>', '<option value="tho">tho (그~)</option>'];
   dictionary.forEach(item => {
     if (item.pos.includes("형용사")) {
@@ -511,7 +743,6 @@ function populateBuilderSelects() {
   });
   document.getElementById("bObjAdj").innerHTML = adjOptions.join("");
 
-  // 동사 어간 옵션
   const verbOptions = [];
   dictionary.forEach(item => {
     if (item.pos.includes("동사")) {
@@ -577,7 +808,7 @@ function updateBuilderOutput() {
 }
 
 // ==========================================
-// 6. 150음절 문자 설계 시트 렌더링
+// 7. 150음절 문자 설계 시트 렌더링
 // ==========================================
 const REP_ONSETS = [
   "Ø (V)", "p", "t", "k", "ts", "c", "tc", "f", "th'", "s", "sh", "x", "h",
@@ -601,8 +832,8 @@ function renderSyllableGrid() {
       const anchor = ACROPHONIC_ANCHORS[syl];
       if (!query || syl.includes(query) || numStr.includes(query) || (anchor && anchor.toLowerCase().includes(query))) {
         html += `
-          <div class="syl-card ${anchor ? "anchored" : ""}">
-            <div class="syl-num">#${numStr}</div>
+          <div class="syl-card ${anchor ? "anchored" : ""}" data-speak="${syl}" title="터치하여 ${syl} 발음 듣기">
+            <div class="syl-num"><span>#${numStr}</span><span>🔊</span></div>
             <div class="syl-main">${syl}</div>
             <div class="syl-ipa">${orthoToIpa(syl)}</div>
             <div class="syl-glyph-box">${anchor ? anchor : "기호 여백"}</div>
@@ -616,7 +847,7 @@ function renderSyllableGrid() {
 }
 
 // ==========================================
-// 7. TO-DO 체크리스트 렌더링
+// 8. TO-DO 체크리스트 렌더링
 // ==========================================
 function renderTodos() {
   const saved = JSON.parse(localStorage.getItem("conlang_todos") || "{}");
@@ -637,7 +868,7 @@ function renderTodos() {
 }
 
 // ==========================================
-// 8. 이벤트 바인딩 및 초기화
+// 9. 이벤트 바인딩 및 초기화
 // ==========================================
 document.querySelectorAll(".nav-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -649,6 +880,15 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
   });
 });
 
+// 전역 발음 재생 위임 (예문, 단어장 테이블, 150음절 카드)
+document.addEventListener("click", (e) => {
+  const speakTarget = e.target.closest("[data-speak]");
+  if (speakTarget) {
+    synth.speak(speakTarget.dataset.speak);
+  }
+});
+
+// 단어 생성기
 document.getElementById("generateBtn").addEventListener("click", () => {
   const res = generateWord();
   document.getElementById("wordDisplay").textContent = res.word;
@@ -658,6 +898,15 @@ document.getElementById("generateBtn").addEventListener("click", () => {
   document.getElementById("inputWord").value = res.word;
   document.getElementById("inputIpa").value = res.ipa;
   checkDuplicate(res.word);
+});
+
+document.getElementById("speakGenBtn").addEventListener("click", () => {
+  const word = document.getElementById("wordDisplay").textContent;
+  if (!word || word === "—") {
+    showToast("먼저 단어를 생성해 주세요.");
+    return;
+  }
+  synth.speak(word);
 });
 
 document.getElementById("inputWord").addEventListener("input", (e) => {
@@ -761,6 +1010,11 @@ document.querySelectorAll(".chip-btn").forEach(btn => {
   });
 });
 
+document.getElementById("speakTransBtn").addEventListener("click", () => {
+  const txt = document.getElementById("transResultText").textContent;
+  if (txt && txt !== "—") synth.speak(txt);
+});
+
 document.getElementById("copyTransBtn").addEventListener("click", () => {
   const txt = document.getElementById("transResultText").textContent;
   if (txt && txt !== "—") {
@@ -772,6 +1026,11 @@ document.getElementById("copyTransBtn").addEventListener("click", () => {
 // 문장 조립기 이벤트
 ["bSubjWord", "bSubjNum", "bDatWord", "bDatNum", "bObjAdj", "bObjWord", "bObjNum", "bVerbStem", "bVerbTense", "bVerbMood"].forEach(id => {
   document.getElementById(id).addEventListener("change", updateBuilderOutput);
+});
+
+document.getElementById("speakBuilderBtn").addEventListener("click", () => {
+  const txt = document.getElementById("builderResultText").textContent;
+  if (txt && txt !== "—") synth.speak(txt);
 });
 
 document.getElementById("copyBuilderBtn").addEventListener("click", () => {
