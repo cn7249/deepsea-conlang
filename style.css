@@ -244,7 +244,7 @@ code {
 }
 
 .example-item .conlang {
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: #fff;
 }
@@ -296,7 +296,7 @@ code {
 }
 
 .trans-out {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: #ffffff;
   text-shadow: 0 0 14px rgba(56, 242, 210, 0.3);
@@ -465,7 +465,7 @@ input:focus, select:focus, textarea:focus {
 /* 150음절 그리드 */
 .syllable-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
   gap: 8px;
   margin-top: 10px;
 }
@@ -516,8 +516,10 @@ input:focus, select:focus, textarea:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: #537399;
+  padding: 0 3px;
+  line-height: 1.2;
 }
 
 .syl-card.anchored .syl-glyph-box {

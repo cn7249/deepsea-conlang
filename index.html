@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>심해 초고대 아종족 언어 — 통합 백서 · 생성기 · 번역기</title>
+  <title>심해 초고대 아종족 언어 — 문법 백서 v4.1 · 생성기 · 번역기</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -12,7 +12,7 @@
     <div class="header-top">
       <div class="brand">
         <h1>심해 초고대 아종족 언어 포털</h1>
-        <p>문법 백서 v3.0 · 생성기 · 번역기 · IPA 음성 합성</p>
+        <p>문법 백서 v4.1 · 확정 어휘집 · 번역기 · IPA 음성 합성</p>
       </div>
       <button class="sync-badge" id="openSyncModalBtn">⚙ 시트 연동 설정</button>
     </div>
@@ -22,17 +22,17 @@
 
   <main>
     <!-- ==========================================
-         TAB 1: 문법 백서 (확정 규칙)
+         TAB 1: 문법 백서 (v4.1 최종 확정본)
     ========================================== -->
     <section class="tab-panel active" id="tab-grammar">
       <div class="card">
         <h2>1. 세계관 및 음운·정자법 표준</h2>
-        <p class="desc">초고대 심해 아종족이 석판에 발광균을 배양해 기록하는 교착어. 성대가 없어 <strong>전 자음 무성음</strong>이며, 모든 음절은 모음으로 끝나는 <strong>개음절(V, CV, CCV, CCCV)</strong>입니다.</p>
+        <p class="desc">초고대 심해 아종족이 석판에 발광균을 배양해 기록하는 교착어입니다. 성대가 없어 <strong>전 자음 무성음</strong>이며, 모든 음절은 모음으로 끝나는 <strong>개음절(V, CV, CCV, CCCV)</strong>입니다.</p>
         <div class="pill-row">
           <div class="pill"><strong>어순:</strong> SOV (주어-목적어-동사)</div>
-          <div class="pill"><strong>명사 구조:</strong> 어간 + 성·수·격 조사 (단일 부착)</div>
-          <div class="pill"><strong>동사 구조:</strong> 어간 + 시제 + 서법</div>
-          <div class="pill"><strong>정자법:</strong> <code>th'</code>=/θ/, <code>th</code>=/tʰ/, <code>tt</code>=/t͈/</div>
+          <div class="pill"><strong>명사:</strong> 핵심 4격 + 전형격 + 양분형 전치격</div>
+          <div class="pill"><strong>동사:</strong> 7슬롯 교착 (완료/불완료 상 대립)</div>
+          <div class="pill"><strong>모음 충돌:</strong> 형태소 내부 <code>-h-</code> 삽입</div>
         </div>
 
         <div class="table-wrap">
@@ -85,11 +85,14 @@
             </tbody>
           </table>
         </div>
+        <p class="desc" style="margin-top:10px; margin-bottom:0;">
+          • <strong>모음 충돌 회피(<code>-h-</code> 삽입):</strong> 형태소 내부에서 모음이 연속 충돌할 때(예: 복수 전치사 <code>sci + -e</code> → <code>scihe</code>, 순수 모음 1음절 명사 전치격 <code>a + -uu</code> → <code>ahuu</code>) <code>-h-</code>를 삽입합니다. 단어 경계(<code>scihe eshkuu</code>)에는 삽입하지 않습니다.
+        </p>
       </div>
 
       <div class="card">
-        <h2>2. 명사 격변화표 (어간 + 융합 조사)</h2>
-        <p class="desc">독립된 명사 어간(예: <code>khusa</code> 사람, <code>sputa</code> 석판) 뒤에 성·수와 격이 결합된 조사 하나가 붙습니다.</p>
+        <h2>2. 명사 격변화표 (핵심 4격 · 전형격 · 양분형 전치격)</h2>
+        <p class="desc">명사 어간(예: <code>khusa</code> 아종족, <code>caxa</code> 신전) 뒤에 성·수 융합 조사가 결합합니다.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -137,10 +140,16 @@
             </tbody>
           </table>
         </div>
+
+        <h3>양분형 전치격 (부사격: 처격·탈격·구격)</h3>
+        <p class="desc">
+          • <strong>단수 구조:</strong> <code>[전치사] + [어말 모음 탈락 명사 어간 + -uu]</code> → 예: <code>sci caxuu</code> (신전 안에서), <code>sce sputuu</code> (석판에서), <code>khi fxatuu</code> (빛으로)<br>
+          • <strong>복수 구조:</strong> <code>[전치사 + -he] + [어말 모음 탈락 명사 어간 + -uu]</code> → 예: <code>scihe caxuu</code> (신전들 안에서), <code>scihe eshkuu</code> (집들 안에서)
+        </p>
       </div>
 
       <div class="card">
-        <h2>3. 대명사 · 지시사 · 의문사 & 동사 활용</h2>
+        <h2>3. 대명사 · 지시사 · 의문사 · 기능어 & 20진법 수사</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -149,7 +158,7 @@
                 <th>1인칭 / 근칭</th>
                 <th>2인칭 / 원칭</th>
                 <th>3인칭 / 중칭</th>
-                <th>의문사 6종</th>
+                <th>의문사 & 전치사·접속사</th>
               </tr>
             </thead>
             <tbody>
@@ -159,12 +168,9 @@
                 <td><code>ka</code> / <code>kpe</code></td>
                 <td><code>ta</code>(그) <code>sa</code>(그녀) <code>to</code>(그것) / <code>te</code>(그들)</td>
                 <td rowspan="2" style="text-align:left; vertical-align:top;">
-                  • <code>shko</code> (무엇)<br>
-                  • <code>fkho</code> (누구)<br>
-                  • <code>kko</code> (어디)<br>
-                  • <code>th'o</code> (언제)<br>
-                  • <code>ppo</code> (왜)<br>
-                  • <code>kho</code> (어떻게)
+                  • <strong>의문사:</strong> <code>shko</code>(무엇) <code>fkho</code>(누구) <code>kko</code>(어디) <code>th'o</code>(언제) <code>ppo</code>(왜) <code>kho</code>(어떻게)<br>
+                  • <strong>전치사:</strong> <code>sci</code>(에/안에) <code>sce</code>(에서) <code>khi</code>(로/으로)<br>
+                  • <strong>접속사:</strong> <code>tce</code>(명사 사이 와/과 · 동사 어미 -고)
                 </td>
               </tr>
               <tr>
@@ -177,21 +183,82 @@
           </table>
         </div>
 
-        <h3>동사·계사(<code>ha-</code>) 활용: [어간] + [시제] + [서법]</h3>
-        <div class="pill-row">
-          <div class="pill"><strong>현재:</strong> <code>-ppi-</code></div>
-          <div class="pill"><strong>과거:</strong> <code>-kki-</code></div>
-          <div class="pill"><strong>미래:</strong> <code>-tti-</code></div>
-          <div class="pill"><strong>의문:</strong> <code>-tsu</code></div>
-          <div class="pill"><strong>부정:</strong> <code>-xtu</code></div>
-          <div class="pill"><strong>부정의문:</strong> <code>-xtsu</code></div>
-          <div class="pill"><strong>명령:</strong> <code>-ppi-xe</code></div>
-          <div class="pill"><strong>청유:</strong> <code>-ppi-phe</code></div>
+        <h3>20진법(Vigesimal) 수사 체계 (0–19 불규칙 + 상위 단위)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>값</th>
+                <th>수사</th>
+                <th>값</th>
+                <th>수사</th>
+                <th>값</th>
+                <th>수사</th>
+                <th>값</th>
+                <th>수사</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0</td><td><code>fxo</code></td>
+                <td>5</td><td><code>sho</code></td>
+                <td>10</td><td><code>tekha</code></td>
+                <td>15</td><td><code>shokha</code></td>
+              </tr>
+              <tr>
+                <td>1</td><td><code>fo</code></td>
+                <td>6</td><td><code>sxekso</code></td>
+                <td>11</td><td><code>fokha</code></td>
+                <td>16</td><td><code>sxekha</code></td>
+              </tr>
+              <tr>
+                <td>2</td><td><code>fi</code></td>
+                <td>7</td><td><code>spetha</code></td>
+                <td>12</td><td><code>fikha</code></td>
+                <td>17</td><td><code>spetkha</code></td>
+              </tr>
+              <tr>
+                <td>3</td><td><code>the</code></td>
+                <td>8</td><td><code>oxto</code></td>
+                <td>13</td><td><code>thekha</code></td>
+                <td>18</td><td><code>oxkha</code></td>
+              </tr>
+              <tr>
+                <td>4</td><td><code>khotfo</code></td>
+                <td>9</td><td><code>hefa</code></td>
+                <td>14</td><td><code>khotkha</code></td>
+                <td>19</td><td><code>hefkha</code></td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong>20 (20¹):</strong> <code>fiikha</code></td>
+                <td colspan="2"><strong>100 (5×20):</strong> <code>khuto</code></td>
+                <td colspan="2"><strong>400 (20²):</strong> <code>stxukho</code></td>
+                <td colspan="2"><strong>조합:</strong> <code>[20배수] tce [0~19]</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
       <div class="card">
-        <h2>4. SOV 기초 회화 예문 5선 (클릭 시 발음 재생)</h2>
+        <h2>4. 동사 7슬롯 결합 규칙 & 형용사 활용</h2>
+        <p class="desc"><strong>동사 결합 순서:</strong> <code>[① 조건/원인] + [② 완료상] + [③ 어간] + [④ 양태] + [⑤ 시제] + [⑥ 서법] + [⑦ 접속]</code></p>
+        <div class="pill-row">
+          <div class="pill"><strong>① 조건/원인:</strong> <code>shath'u-</code>(~면) <code>th'pu-</code>(~때문에)</div>
+          <div class="pill"><strong>② 상(Aspect):</strong> 무표지(불완료) / <code>ksa-</code>(완료)</div>
+          <div class="pill"><strong>④ 양태:</strong> <code>-ssa-</code>(희망) <code>-kha-</code>(가능) <code>-th'u-</code>(의무)</div>
+          <div class="pill"><strong>⑤ 시제:</strong> <code>-ppi-</code>(현재) <code>-kki-</code>(과거) <code>-tti-</code>(미래)</div>
+          <div class="pill"><strong>⑥ 서법:</strong> <code>-tsu</code>(의문) <code>-xtu</code>(부정) <code>-xtsu</code>(부정의문) <code>-xe</code>(명령) <code>-phe</code>(청유)</div>
+          <div class="pill"><strong>⑦ 접속:</strong> <code>-tce</code>(~하고)</div>
+        </div>
+        <p class="desc" style="margin-bottom:0;">
+          • <strong>완료상(<code>ksa-</code>) 제약:</strong> 사건의 완결·결과 달성을 나타내며 과거(<code>-kki</code>)·미래(<code>-tti</code>)와만 결합하고 현재(<code>-ppi</code>)와는 결합하지 않습니다.<br>
+          • <strong>형용사 활용:</strong> 명사 앞에서는 원형 수식(<code>katse sputa-fkoa</code> 좋은 석판이), 서술어 자리에서는 계사 없이 시제·서법 어미를 직접 결합합니다(<code>sputa-fkoa sktte-ppi</code> 석판이 크다).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>5. v4.1 통합 실전 회화 예문 6선 (클릭 시 발음 재생)</h2>
         <div class="example-item">
           <div class="ex-top">
             <div class="conlang">Ka-skaa fxatii-fkoa ha-ppi-tsu?</div>
@@ -202,41 +269,49 @@
         </div>
         <div class="example-item">
           <div class="ex-top">
-            <div class="conlang">Cho sputa-fkoa shko ha-ppi-tsu? Pke-kaa spuxa-ppi-phe!</div>
-            <button type="button" class="speak-mini-btn" data-speak="Cho sputa-fkoa shko ha-ppi-tsu? Pke-kaa spuxa-ppi-phe!">🔊</button>
+            <div class="conlang">Pke-kaa sci caxuu ca-ppi-tce capiksii sputa-sphoa ksa-spuxa-kki.</div>
+            <button type="button" class="speak-mini-btn" data-speak="Pke-kaa sci caxuu ca-ppi-tce capiksii sputa-sphoa ksa-spuxa-kki.">🔊</button>
           </div>
-          <div class="gloss">저 석판-NOM.무단 무엇 이다-현재-의문? 우리-NOM.생복 읽다-현재-청유</div>
-          <div class="ko">2. 저 석판은 무엇이냐? 우리 함께 읽자!</div>
+          <div class="gloss">우리-NOM.생복 [전치사] 신전-전치격 가다-현재-접속 신성한 석판-ACC.무단 완료-읽다-과거</div>
+          <div class="ko">2. 우리는 신전 안에 가서 신성한 석판을 다 읽어냈다.</div>
         </div>
         <div class="example-item">
           <div class="ex-top">
-            <div class="conlang">Capiksii sputa-fkoa stxapo-ksae khusa-sphae fxa-kki.</div>
-            <button type="button" class="speak-mini-btn" data-speak="Capiksii sputa-fkoa stxapo-ksae khusa-sphae fxa-kki.">🔊</button>
+            <div class="conlang">Scihe stxapuu khusa-kae fiikha tce sho ha-ppi.</div>
+            <button type="button" class="speak-mini-btn" data-speak="Scihe stxapuu khusa-kae fiikha tce sho ha-ppi.">🔊</button>
           </div>
-          <div class="gloss">신성한 석판-NOM.무단 심해도시-GEN.생복 사람-ACC.생복 비추다-과거</div>
-          <div class="ko">3. 신성한 석판이 심해 도시의 사람들을 비추었다(기록했다).</div>
+          <div class="gloss">[전치사-복수] 심해도시-전치격 아종족-NOM.생복 20 과 5 있다-현재</div>
+          <div class="ko">3. 심해 도시들 안에 아종족 스물다섯 명이 있다.</div>
         </div>
         <div class="example-item">
           <div class="ex-top">
-            <div class="conlang">Th'o ka-kaa caxa-skoa ca-kki-xtsu? Phokko-skoa ha-ppi-xe!</div>
-            <button type="button" class="speak-mini-btn" data-speak="Th'o ka-kaa caxa-skoa ca-kki-xtsu? Phokko-skoa ha-ppi-xe!">🔊</button>
+            <div class="conlang">Cho sputa-fkoa sktte-ppi-tce katse-ppi!</div>
+            <button type="button" class="speak-mini-btn" data-speak="Cho sputa-fkoa sktte-ppi-tce katse-ppi!">🔊</button>
           </div>
-          <div class="gloss">언제 너-NOM.생단 신전-DAT.무단 가다-과거-부정의문? 이곳-DAT 있다-현재-명령</div>
-          <div class="ko">4. 언제 네가 신전으로 가지 않았느냐? 이곳에 있어라!</div>
+          <div class="gloss">저 석판-NOM.무단 크다-현재-접속 좋다-현재</div>
+          <div class="ko">4. 저 석판은 크고 좋다! (형용사 직접 시제 활용)</div>
         </div>
         <div class="example-item">
           <div class="ex-top">
-            <div class="conlang">Pa-ksii khusa-kaa ksuksa-sphoa fxa-tti-xtu.</div>
-            <button type="button" class="speak-mini-btn" data-speak="Pa-ksii khusa-kaa ksuksa-sphoa fxa-tti-xtu.">🔊</button>
+            <div class="conlang">Shath'u-ka-kaa khi sputuu phiphithi-sphoa spuxa-kha-tti, pke-kaa xu-tti.</div>
+            <button type="button" class="speak-mini-btn" data-speak="Shath'u-ka-kaa khi sputuu phiphithi-sphoa spuxa-kha-tti, pke-kaa xu-tti.">🔊</button>
           </div>
-          <div class="gloss">나-전형격 사람-NOM.생단 역병/저주-ACC.무단 비추다-미래-부정</div>
-          <div class="ko">5. 나의 동족은 저주를 비추지(퍼뜨리지) 않을 것이다.</div>
+          <div class="gloss">조건-너-NOM.생단 [전치사] 석판-전치격 기록물-ACC.무단 읽다-가능-미래, 우리-NOM.생복 알다-미래</div>
+          <div class="ko">5. 만약 네가 석판으로 기록물을 읽을 수 있다면, 우리가 알게 될 것이다.</div>
+        </div>
+        <div class="example-item">
+          <div class="ex-top">
+            <div class="conlang">Th'pu-ksuksa-fkoa phesci-kki, ath'o-kae sce stxapuu ca-kki.</div>
+            <button type="button" class="speak-mini-btn" data-speak="Th'pu-ksuksa-fkoa phesci-kki, ath'o-kae sce stxapuu ca-kki.">🔊</button>
+          </div>
+          <div class="gloss">원인-역병-NOM.무단 오다-과거, 사람-NOM.생복 [전치사] 심해도시-전치격 가다-과거</div>
+          <div class="ko">6. 역병이 왔기 때문에, 사람들이 심해 도시에서 떠났다.</div>
         </div>
       </div>
     </section>
 
     <!-- ==========================================
-         TAB 2: 랜덤 단어 생성기 & 구글 시트 단어장
+         TAB 2: 랜덤 단어 생성기 & 확정 단어장
     ========================================== -->
     <section class="tab-panel" id="tab-generator">
       <div class="card">
@@ -283,8 +358,9 @@
               <option value="명사 (무생물)">명사 (무생물)</option>
               <option value="동사 어간">동사 어간</option>
               <option value="형용사">형용사</option>
+              <option value="대명사 / 지시사">대명사 / 지시사</option>
+              <option value="의문사 / 기능어">의문사 / 기능어</option>
               <option value="부사 / 수사">부사 / 수사</option>
-              <option value="기능어 / 조사">기능어 / 조사</option>
             </select>
           </div>
           <div>
@@ -297,7 +373,7 @@
           </div>
           <div class="form-full">
             <label>어원 / 문자 메모 (선택)</label>
-            <input type="text" id="inputNote" placeholder="예: 스와데시 기초 어휘, 첫음절 상형 기호 배정" />
+            <input type="text" id="inputNote" placeholder="예: 기초 어휘, 첫음절 상형 기호 배정" />
           </div>
           <div class="form-full">
             <button class="btn-secondary" id="submitWordBtn">＋ 팀 단어장에 등록하기</button>
@@ -310,7 +386,7 @@
           <h2 style="margin:0;">확정 단어장 (<span id="dictCount">0</span>단어)</h2>
           <button class="sync-badge" id="refreshDictBtn">↻ 새로고침</button>
         </div>
-        <input type="text" id="searchDict" placeholder="단어 또는 한국어 뜻 검색..." style="margin-bottom:10px;" />
+        <input type="text" id="searchDict" placeholder="단어, 한국어 뜻 또는 품사 검색..." style="margin-bottom:10px;" />
         <div class="table-wrap">
           <table>
             <thead>
@@ -330,20 +406,20 @@
     </section>
 
     <!-- ==========================================
-         TAB 3: 시트 연동 한국어 → 심해어 번역기 & 조립기
+         TAB 3: v4.1 자동 번역기 · 문장 조립기 · 20진법 변환기
     ========================================== -->
     <section class="tab-panel" id="tab-translator">
       <div class="card">
-        <h2>1. 시트 연동 자동 번역기 (한국어 → 심해어)</h2>
-        <p class="desc">구글 시트 단어장에 등록된 어휘와 확정 문법을 바탕으로 한국어 문장을 분석하고 IPA 음성을 합성합니다.</p>
+        <h2>1. v4.1 자동 번역기 (한국어 → 심해어)</h2>
+        <p class="desc">확정 단어장과 v4.1 문법(양분형 전치격 <code>sci/sce/khi + ~uu</code>, 완료상 <code>ksa-</code>, 형용사 직접 시제 활용)을 반영해 번역합니다.</p>
 
-        <textarea id="koInput" rows="2" placeholder="예: 나는 신성한 석판을 읽었다 / 너에게 빛이 있느냐? / 우리들은 신전으로 가자"></textarea>
+        <textarea id="koInput" rows="2" placeholder="예: 우리는 신전 안에 가서 신성한 석판을 다 읽었다 / 저 석판은 크고 좋다"></textarea>
 
         <div class="preset-row">
           <button type="button" class="chip-btn" data-sample="너에게 빛이 있느냐?">너에게 빛이 있느냐?</button>
-          <button type="button" class="chip-btn" data-sample="나는 신성한 석판을 읽었다">나는 신성한 석판을 읽었다</button>
-          <button type="button" class="chip-btn" data-sample="우리들은 신전으로 가자">우리들은 신전으로 가자</button>
-          <button type="button" class="chip-btn" data-sample="언제 네가 신전으로 가지 않았느냐?">언제 네가 신전으로 가지 않았느냐?</button>
+          <button type="button" class="chip-btn" data-sample="우리는 신전 안에 가고 신성한 석판을 다 읽었다">신전 안에 가고 석판을 다 읽었다</button>
+          <button type="button" class="chip-btn" data-sample="저 석판은 크다">저 석판은 크다 (형용사 서술)</button>
+          <button type="button" class="chip-btn" data-sample="사람들이 심해 도시에서 왔다">사람들이 심해 도시에서 왔다</button>
         </div>
 
         <div class="toggle-row">
@@ -368,8 +444,8 @@
       </div>
 
       <div class="card">
-        <h2>2. 규칙 기반 문장 블록 조립기 (오류율 0%)</h2>
-        <p class="desc">구글 시트에 새로 등록한 단어들이 드롭다운에 자동 반영됩니다. 각 슬롯을 고르면 생물/무생물 성·수 일치가 자동 적용됩니다.</p>
+        <h2>2. v4.1 규칙 기반 문장 블록 조립기</h2>
+        <p class="desc">양분형 전치격(단·복수), 동사 7슬롯(조건/원인·완료상·양태·시제·서법·접속), 형용사 서술어까지 오류 없이 조립합니다.</p>
 
         <div class="builder-block">
           <h3>① 주어 (S) — 선택</h3>
@@ -389,18 +465,27 @@
         </div>
 
         <div class="builder-block">
-          <h3>② 간접목적어 · 방향 (여격, ~에게/로) — 선택</h3>
+          <h3>② 부사어 (여격 / 양분형 전치격) — 선택</h3>
           <div class="form-grid">
             <div>
-              <label>대상 선택</label>
-              <select id="bDatWord"></select>
+              <label>격 / 전치사 선택</label>
+              <select id="bAdvCase">
+                <option value="dat">여격 (-skaa~-skoe: ~에게/로)</option>
+                <option value="sci">전치격 sci (~에/안에 + -uu)</option>
+                <option value="sce">전치격 sce (~에서 + -uu)</option>
+                <option value="khi">전치격 khi (~로/으로 + -uu)</option>
+              </select>
             </div>
             <div>
               <label>단수 / 복수</label>
               <select id="bDatNum">
                 <option value="sg">단수</option>
-                <option value="pl">복수 (~들)</option>
+                <option value="pl">복수 (전치사+he / 복수어미)</option>
               </select>
+            </div>
+            <div class="form-full">
+              <label>대상 선택</label>
+              <select id="bDatWord"></select>
             </div>
           </div>
         </div>
@@ -427,14 +512,38 @@
         </div>
 
         <div class="builder-block">
-          <h3>④ 서술어 · 동사 (V) — 필수</h3>
+          <h3>④ 서술어 (동사 7슬롯 / 형용사 직접 시제 활용) — 필수</h3>
           <div class="form-grid">
             <div class="form-full">
-              <label>동사 어간 (시트 연동)</label>
+              <label>서술어 어간 (동사 어간 또는 형용사)</label>
               <select id="bVerbStem"></select>
             </div>
             <div>
-              <label>시제 (Tense)</label>
+              <label>① 조건 / 원인 접두사</label>
+              <select id="bVerbPrefix">
+                <option value="">(없음)</option>
+                <option value="shath'u">shath'u- (만약 ~하면)</option>
+                <option value="th'pu">th'pu- (~하기 때문에)</option>
+              </select>
+            </div>
+            <div>
+              <label>② 상 (Aspect)</label>
+              <select id="bVerbAspect">
+                <option value="">불완료상 (무표지 Ø)</option>
+                <option value="ksa">완료상 (ksa-, 과거·미래 전용)</option>
+              </select>
+            </div>
+            <div>
+              <label>④ 양태 / 조동사</label>
+              <select id="bVerbModal">
+                <option value="">(없음)</option>
+                <option value="ssa">-ssa- (희망: ~하고 싶다)</option>
+                <option value="kha">-kha- (가능: ~할 수 있다)</option>
+                <option value="th'u">-th'u- (의무: ~해야 한다)</option>
+              </select>
+            </div>
+            <div>
+              <label>⑤ 시제 (Tense)</label>
               <select id="bVerbTense">
                 <option value="ppi">현재 (-ppi-)</option>
                 <option value="kki">과거 (-kki-)</option>
@@ -442,7 +551,7 @@
               </select>
             </div>
             <div>
-              <label>서법 (Mood)</label>
+              <label>⑥ 서법 (Mood)</label>
               <select id="bVerbMood">
                 <option value="">평서 (무표지)</option>
                 <option value="tsu">의문 (-tsu)</option>
@@ -450,6 +559,13 @@
                 <option value="xtsu">부정의문 (-xtsu)</option>
                 <option value="xe">명령 (-xe)</option>
                 <option value="phe">청유 (-phe)</option>
+              </select>
+            </div>
+            <div>
+              <label>⑦ 접속 어미</label>
+              <select id="bVerbConj">
+                <option value="">(종결)</option>
+                <option value="tce">-tce (~하고, ~하며)</option>
               </select>
             </div>
           </div>
@@ -467,6 +583,25 @@
           <div class="gloss-box" id="builderGlossText">슬롯을 선택하면 문장이 즉시 조립됩니다.</div>
         </div>
       </div>
+
+      <div class="card">
+        <h2>3. 20진법(Vigesimal) 수사 변환기</h2>
+        <p class="desc">0부터 7999까지의 정수를 입력하면 심해어 20진법 수사(<code>stxukho</code> 400 · <code>fiikha</code> 20 · 0–19 불규칙 기수)로 변환합니다.</p>
+        <div class="form-grid">
+          <div class="form-full">
+            <label>아라비아 숫자 입력 (0 ~ 7999)</label>
+            <input type="number" id="numInput" min="0" max="7999" value="25" />
+          </div>
+        </div>
+        <div class="gen-box" style="margin-top:12px; text-align:left;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="trans-out" id="numResultText">fiikha tce sho</div>
+            <button class="sync-badge connected" id="speakNumBtn">🔊 듣기</button>
+          </div>
+          <div class="gen-ipa" id="numIpaText" style="font-size:0.95rem; margin-top:4px;">/fiːkʰa tʃe ʃo/</div>
+          <div class="gloss-box" id="numGlossText">25 = 1×20 (fiikha) + 5 (sho)</div>
+        </div>
+      </div>
     </section>
 
     <!-- ==========================================
@@ -474,20 +609,20 @@
     ========================================== -->
     <section class="tab-panel" id="tab-script">
       <div class="card">
-        <h2>문자 설계 원리: 스와데시 두음 + 이체자</h2>
-        <p class="desc">975개 전체 음절 중 <strong>평음·경음·격음</strong>과 <strong>장단음·이중모음</strong>을 이체자(Allograph)로 묶어 <strong>대표 150음절(30어두 × 5단모음)</strong>만 상형 기호로 디자인합니다. 각 음절 카드를 누르면 발음을 들을 수 있습니다.</p>
+        <h2>문자 설계 원리: 두음 상형 기호 + 이체자</h2>
+        <p class="desc">전체 음절 중 <strong>평음·경음·격음</strong>과 <strong>장단음·이중모음</strong>을 이체자(Allograph)로 묶어 <strong>대표 150음절(30어두 × 5단모음)</strong>만 상형 기호로 디자인합니다. 확정 어휘가 배정된 기준점(노란 테두리)과 각 음절 카드를 누르면 IPA 발음을 들을 수 있습니다.</p>
         <div class="pill-row">
           <div class="pill"><strong>경음 이체자:</strong> 이중선/두꺼운 윤곽</div>
           <div class="pill"><strong>격음 이체자:</strong> 우측 상단 기류 파동</div>
           <div class="pill"><strong>장모음 이체자:</strong> 하단 발광 점 2개(··)</div>
         </div>
-        <input type="text" id="searchSyllable" placeholder="음절 검색 (예: fxa, spu, khu, 042)..." />
+        <input type="text" id="searchSyllable" placeholder="음절 또는 확정 기준 어휘 검색 (예: fxa, sci, ksa, 042)..." />
         <div class="syllable-grid" id="syllableGrid"></div>
       </div>
     </section>
 
     <!-- ==========================================
-         TAB 5: 회의 안건 & TO-DO LIST
+         TAB 5: 확정 문법 요약 & 프로젝트 TO-DO
     ========================================== -->
     <section class="tab-panel" id="tab-todo">
       <div class="card">
@@ -496,58 +631,43 @@
       </div>
 
       <div class="card">
-        <h2>팀 회의 투표용 미확정 문법 6대 안건</h2>
+        <h2>v4.1 최종 확정된 문법 결정 로그 (완료)</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>안건</th>
-                <th>안 A (안정·교착어 표준)</th>
-                <th>안 B / C (인공어 특화 변형)</th>
+                <th>항목</th>
+                <th>최종 확정 규칙 (v4.1)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>1. 부가 격<br>(처격·구격)</td>
-                <td>후치사 부착<br><code>caxa-xka</code> (신전에서)</td>
-                <td><strong>안 B:</strong> 전치사 <code>xka caxa-fkoa</code><br><strong>안 C:</strong> 중간 삽입 <code>caxa-xka-skoa</code></td>
+                <td>1. 양분형 전치격</td>
+                <td style="text-align:left;">단수: <code>[전치사] + [모음 탈락 어간 + -uu]</code> (<code>sci caxuu</code>)<br>복수: <code>[전치사 + -he] + [모음 탈락 어간 + -uu]</code> (<code>scihe caxuu</code>)</td>
               </tr>
               <tr>
-                <td>2. 응답어 / 호격</td>
-                <td><code>saa</code>(예) / <code>xtuu</code>(아니오)<br>호격 <code>-kha</code></td>
-                <td><code>ha</code>(예) / <code>xtu</code>(아니오)<br>호격 무표지 (어간 단독)</td>
+                <td>2. 모음 충돌 규칙</td>
+                <td style="text-align:left;">형태소 내부 충돌 시 <code>-h-</code> 삽입 (<code>scihe</code>, <code>ahuu</code>), 단어 경계(<code>scihe eshkuu</code>)는 미삽입</td>
               </tr>
               <tr>
-                <td>3. 형용사 서술</td>
-                <td>수식 불변 + 계사 서술<br><code>sputa-fkoa capiksii ha-ppi</code></td>
-                <td>서술 시 직접 시제 결합<br><code>sputa-fkoa capi-ppi</code></td>
+                <td>3. 동사 7슬롯 & 상</td>
+                <td style="text-align:left;"><code>[가정/원인] + [완료상 ksa-] + [어간] + [양태] + [시제] + [서법] + [접속]</code><br>완료상(<code>ksa-</code>)은 과거·미래와만 결합, 무표지는 불완료상</td>
               </tr>
               <tr>
-                <td>4. 복문 연결</td>
-                <td>문두 접속부사<br><code>tsa, xtuka, ppoka, th'oka</code></td>
-                <td>동사 연결어미<br><code>-ka</code>(~하고), <code>-ppo</code>(~때문에)</td>
+                <td>4. 형용사 활용</td>
+                <td style="text-align:left;">명사 앞 원형 수식, 서술 시 계사 없이 시제·서법 어미 직접 결합 (<code>sktte-ppi</code>)</td>
               </tr>
               <tr>
-                <td>5. 양태·조동사</td>
-                <td>동사 어간 뒤 접미사<br><code>-ssa-</code>(희망) <code>-kha-</code>(가능) <code>-th'u-</code>(의무)</td>
-                <td>본동사 뒤 보조동사 단어 분리</td>
+                <td>5. 접속사 <code>tce</code></td>
+                <td style="text-align:left;">명사 사이에서는 독립 접속사(<code>와/과</code>), 동사에서는 시제 뒤 어미(<code>-tce</code>, <code>~하고</code>)</td>
               </tr>
               <tr>
-                <td>6. 수사 진법</td>
-                <td>10진법 (1~10 기본 수사)</td>
-                <td>마야식 20진법 (1~19 + 20 묶음)</td>
+                <td>6. 20진법 수사</td>
+                <td style="text-align:left;">0–19 불규칙 기수(<code>fxo</code>~<code>hefkha</code>) + 20(<code>fiikha</code>), 100(<code>khuto</code>), 400(<code>stxukho</code>)</td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <h3>마야어·심해 세계관 특수 문법 제안안 (선택 도입)</h3>
-        <p class="desc">
-          • <strong>수 분류사:</strong> 판형 <code>ptha</code>(석판), 군집 <code>fxu</code>(발광균), 흐름 <code>kso</code>(해류), 개체 <code>tka</code>(아종족)<br>
-          • <strong>양도 불가능 소유:</strong> 신체·혈연·이름은 불변 전형격 <code>-ksii</code>만 허용, 사물은 일반 속격 <code>-ksaa~-ksoe</code> 사용<br>
-          • <strong>대구법 합성어(Difrasismo):</strong> 두 명사를 병치해 추상명사 조어 (예: <code>발광균+석판</code> = 역사/진리)<br>
-          • <strong>심해 증거성 어미:</strong> 시제 뒤에 <code>-fxi-</code>(시각 목격) / <code>-xko-</code>(수압 파동·전언) 구분
-        </p>
       </div>
     </section>
   </main>
@@ -567,7 +687,7 @@
       <span class="icon">💠</span>150음절·문자
     </button>
     <button class="nav-btn" data-target="tab-todo">
-      <span class="icon">☑️</span>안건·TODO
+      <span class="icon">☑️</span>확정로그·TODO
     </button>
   </nav>
 
@@ -575,7 +695,7 @@
   <div class="modal-backdrop" id="syncModal">
     <div class="modal">
       <h2 style="color:var(--glow); font-size:1.05rem; margin-bottom:8px;">구글 시트(Apps Script) 연동 설정</h2>
-      <p class="desc">배포한 Google Apps Script 웹 앱 URL을 붙여넣으면 팀원 전체가 실시간으로 단어장을 공유합니다. 비워두면 현재 기기 브라우저에 임시 저장됩니다.</p>
+      <p class="desc">배포한 Google Apps Script 웹 앱 URL을 붙여넣으면 팀원 전체가 실시간으로 단어장을 공유합니다. 기본 내장된 v4.1 확정 어휘집 위에 시트 신규 단어가 자동 병합됩니다.</p>
       <label>Apps Script 웹 앱 URL (https://script.google.com/macros/s/.../exec)</label>
       <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:12px;" />
       <div style="display:flex; gap:8px;">
