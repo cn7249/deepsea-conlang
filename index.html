@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>심해 초고대 아종족 언어 — 통합 백서 & 단어 생성기</title>
+  <style>
+    :root {
+      --bg: #060b12;
+      --surface: #0d1724;
+      --surface-2: #132234;
+      --border: #1e354f;
+      --glow: #38f2d2;
+      --glow-dim: rgba(56, 242, 210, 0.14);
+      --ipa: #9be8dc;
+      --gold: #f5c469;
+      --danger: #ff6b7a;
+      --text: #eaf3ff;
+      --muted: #8ea6c2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 76px;
+    }
+
+    /* 상단 헤더 */
+    header {
+      background: linear-gradient(180deg, #0c1d30 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+    .header-top {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      color: var(--glow);
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .sync-badge {
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sync-badge.connected {
+      border-color: var(--glow);
+      color: var(--glow);
+      background: var(--glow-dim);
+    }
+
+    /* 하단 모바일 고정 탭바 */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 19, 30, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      z-index: 60;
+      backdrop-filter: blur(12px);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 10px 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn span.icon { font-size: 1.15rem; }
+    .nav-btn.active {
+      color: var(--glow);
+      background: linear-gradient(0deg, rgba(56, 242, 210, 0.08), transparent);
+    }
+
+    /* 메인 컨테이너 */
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 공통 카드 & 타이포 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 1.02rem;
+      color: var(--glow);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card h3 {
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin: 14px 0 8px;
+    }
+    .desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    .pill strong { color: var(--glow); }
+
+    /* 반응형 표 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 440px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid rgba(30, 53, 79, 0.5);
+      text-align: center;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--glow);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td:first-child, th:first-child { text-align: left; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      color: #ffffff;
+      background: rgba(56, 242, 210, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    /* 예문 박스 */
+    .example-item {
+      background: #08101a;
+      border-left: 3px solid var(--glow);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .example-item .conlang {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .example-item .gloss {
+      font-size: 0.76rem;
+      color: var(--ipa);
+      margin: 2px 0 4px;
+    }
+    .example-item .ko {
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    /* 단어 생성기 영역 */
+    .gen-box {
+      background: #060b11;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .gen-word {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(56, 242, 210, 0.35);
+      letter-spacing: 0.03em;
+      word-break: break-all;
+    }
+    .gen-ipa {
+      font-size: 1.15rem;
+      color: var(--ipa);
+      margin: 4px 0 10px;
+      cursor: pointer;
+    }
+    .gen-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .gen-meta span { color: var(--glow); font-weight: 600; }
+    .dup-warn {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--glow);
+      color: #031512;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--glow);
+      background: var(--glow-dim);
+      color: var(--glow);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* 입력 폼 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .form-full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #08101a;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--glow);
+    }
+
+    /* 150음절 그리드 */
+    .syllable-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .syl-card {
+      background: #08101a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .syl-card.anchored {
+      border-color: var(--gold);
+      background: rgba(245, 196, 105, 0.06);
+    }
+    .syl-num {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: left;
+    }
+    .syl-main {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 2px 0;
+    }
+    .syl-ipa {
+      font-size: 0.74rem;
+      color: var(--ipa);
+    }
+    .syl-glyph-box {
+      height: 46px;
+      border: 1px dashed #2b486b;
+      border-radius: 6px;
+      margin: 6px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      color: #537399;
+    }
+    .syl-card.anchored .syl-glyph-box {
+      border-color: rgba(245, 196, 105, 0.5);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* 체크리스트 & 설정 모달 */
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(30, 53, 79, 0.6);
+      font-size: 0.86rem;
+    }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--glow);
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+    }
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--glow);
+      color: #031512;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      z-index: 120;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>심해 초고대 아종족 언어 포털</h1>
+        <p>문법 백서 v3.0 · 랜덤 단어 생성기 · 150음절 문자 시트</p>
+      </div>
+      <button class="sync-badge" id="openSyncModalBtn">⚙ 시트 연동 설정</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main>
+    <!-- ==========================================
+         TAB 1: 문법 백서 (확정 규칙)
+    ========================================== -->
+    <section class="tab-panel active" id="tab-grammar">
+      <div class="card">
+        <h2>1. 세계관 및 음운·정자법 표준</h2>
+        <p class="desc">초고대 심해 아종족이 석판에 발광균을 배양해 기록하는 교착어. 성대가 없어 <strong>전 자음 무성음</strong>이며, 모든 음절은 모음으로 끝나는 <strong>개음절(V, CV, CCV, CCCV)</strong>입니다.</p>
+        <div class="pill-row">
+          <div class="pill"><strong>어순:</strong> SOV (주어-목적어-동사)</div>
+          <div class="pill"><strong>명사 구조:</strong> 어간 + 성·수·격 조사 (단일 부착)</div>
+          <div class="pill"><strong>동사 구조:</strong> 어간 + 시제 + 서법</div>
+          <div class="pill"><strong>정자법:</strong> <code>th'</code>=/θ/, <code>th</code>=/tʰ/, <code>tt</code>=/t͈/</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>조음 방식</th>
+                <th>양순</th>
+                <th>치음</th>
+                <th>치경</th>
+                <th>경구개</th>
+                <th>연구개</th>
+                <th>성문</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>파열음 (평/경/격)</td>
+                <td><code>p pp ph</code></td>
+                <td>-</td>
+                <td><code>t tt th</code></td>
+                <td>-</td>
+                <td><code>k kk kh</code></td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>파찰음</td>
+                <td>-</td>
+                <td>-</td>
+                <td><code>ts</code></td>
+                <td><code>c cc ch / tc</code></td>
+                <td>-</td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>마찰음</td>
+                <td><code>f</code></td>
+                <td><code>th'</code> (/θ/)</td>
+                <td><code>s ss</code></td>
+                <td><code>sh</code> (/ʃ/)</td>
+                <td><code>x</code> (/x/)</td>
+                <td><code>h</code></td>
+              </tr>
+              <tr>
+                <td>모음 (13종)</td>
+                <td colspan="6" style="text-align:left;">
+                  단모음: <code>a e i o u</code> &nbsp;|&nbsp; 장모음(2음절): <code>aa ee ii oo uu</code> &nbsp;|&nbsp; 이중모음: <code>ae oa oe</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. 명사 격변화표 (어간 + 융합 조사)</h2>
+        <p class="desc">독립된 명사 어간(예: <code>khusa</code> 사람, <code>sputa</code> 석판) 뒤에 성·수와 격이 결합된 조사 하나가 붙습니다.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>격 (Case)</th>
+                <th>생물 단수</th>
+                <th>생물 복수</th>
+                <th>무생물 단수</th>
+                <th>무생물 복수</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>주격 (~이/가)</td>
+                <td><code>-kaa</code></td>
+                <td><code>-kae</code></td>
+                <td><code>-fkoa</code></td>
+                <td><code>-fkoe</code></td>
+              </tr>
+              <tr>
+                <td>속격 (~의, 일반)</td>
+                <td><code>-ksaa</code></td>
+                <td><code>-ksae</code></td>
+                <td><code>-ksoa</code></td>
+                <td><code>-ksoe</code></td>
+              </tr>
+              <tr>
+                <td>여격 (~에게/로)</td>
+                <td><code>-skaa</code></td>
+                <td><code>-skae</code></td>
+                <td><code>-skoa</code></td>
+                <td><code>-skoe</code></td>
+              </tr>
+              <tr>
+                <td>대격 (~을/를)</td>
+                <td><code>-sphaa</code></td>
+                <td><code>-sphae</code></td>
+                <td><code>-sphoa</code></td>
+                <td><code>-sphoe</code></td>
+              </tr>
+              <tr>
+                <td>전형격 (~의, 불변)</td>
+                <td colspan="4">성·수 구분 없이 공통으로 <code>-ksii</code> 부착 (예: <code>pa-ksii</code> 나의, <code>capiksii</code> 신성한)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. 대명사 · 지시사 · 의문사 & 동사 활용</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th>1인칭 / 근칭</th>
+                <th>2인칭 / 원칭</th>
+                <th>3인칭 / 중칭</th>
+                <th>의문사 6종</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>인칭 (단/복)</td>
+                <td><code>pa</code> / <code>pke</code></td>
+                <td><code>ka</code> / <code>kpe</code></td>
+                <td><code>ta</code>(그) <code>sa</code>(그녀) <code>to</code>(그것) / <code>te</code>(그들)</td>
+                <td rowspan="2" style="text-align:left; vertical-align:top;">
+                  • <code>shko</code> (무엇)<br>
+                  • <code>fkho</code> (누구)<br>
+                  • <code>kko</code> (어디)<br>
+                  • <code>th'o</code> (언제)<br>
+                  • <code>ppo</code> (왜)<br>
+                  • <code>kho</code> (어떻게)
+                </td>
+              </tr>
+              <tr>
+                <td>지시 (사물/장소)</td>
+                <td><code>pho</code> / <code>phokko</code></td>
+                <td><code>cho</code> / <code>chokko</code></td>
+                <td><code>tho</code> / <code>thokko</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>동사·계사(<code>ha-</code>) 활용: [어간] + [시제] + [서법]</h3>
+        <div class="pill-row">
+          <div class="pill"><strong>현재:</strong> <code>-ppi-</code></div>
+          <div class="pill"><strong>과거:</strong> <code>-kki-</code></div>
+          <div class="pill"><strong>미래:</strong> <code>-tti-</code></div>
+          <div class="pill"><strong>의문:</strong> <code>-tsu</code></div>
+          <div class="pill"><strong>부정:</strong> <code>-xtu</code></div>
+          <div class="pill"><strong>부정의문:</strong> <code>-xtsu</code></div>
+          <div class="pill"><strong>명령:</strong> <code>-ppi-xe</code></div>
+          <div class="pill"><strong>청유:</strong> <code>-ppi-phe</code></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. SOV 기초 회화 예문 5선</h2>
+        <div class="example-item">
+          <div class="conlang">Ka-skaa fxatii-fkoa ha-ppi-tsu?</div>
+          <div class="gloss">너-DAT 빛-NOM.무단 있다-현재-의문</div>
+          <div class="ko">1. 너에게 빛(발광)이 있느냐? (심해 인삿말)</div>
+        </div>
+        <div class="example-item">
+          <div class="conlang">Cho sputa-fkoa shko ha-ppi-tsu? Pke-kaa spuxa-ppi-phe!</div>
+          <div class="gloss">저 석판-NOM.무단 무엇 이다-현재-의문? 우리-NOM.생복 읽다-현재-청유</div>
+          <div class="ko">2. 저 석판은 무엇이냐? 우리 함께 읽자!</div>
+        </div>
+        <div class="example-item">
+          <div class="conlang">Capiksii sputa-fkoa stxapo-ksae khusa-sphae fxa-kki.</div>
+          <div class="gloss">신성한 석판-NOM.무단 심해도시-GEN.생복 사람-ACC.생복 비추다-과거</div>
+          <div class="ko">3. 신성한 석판이 심해 도시의 사람들을 비추었다(기록했다).</div>
+        </div>
+        <div class="example-item">
+          <div class="conlang">Th'o ka-kaa caxa-skoa ca-kki-xtsu? Phokko-skoa ha-ppi-xe!</div>
+          <div class="gloss">언제 너-NOM.생단 신전-DAT.무단 가다-과거-부정의문? 이곳-DAT 있다-현재-명령</div>
+          <div class="ko">4. 언제 네가 신전으로 가지 않았느냐? 이곳에 있어라!</div>
+        </div>
+        <div class="example-item">
+          <div class="conlang">Pa-ksii khusa-kaa ksuksa-sphoa fxa-tti-xtu.</div>
+          <div class="gloss">나-전형격 사람-NOM.생단 역병/저주-ACC.무단 비추다-미래-부정</div>
+          <div class="ko">5. 나의 동족은 저주를 비추지(퍼뜨리지) 않을 것이다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: 랜덤 단어 생성기 & 구글 시트 단어장
+    ========================================== -->
+    <section class="tab-panel" id="tab-generator">
+      <div class="card">
+        <h2>음운 규칙 기반 랜덤 단어 생성기</h2>
+        <p class="desc">음절 빈도(1음절 30%, 2음절 50%, 3음절 15%, 4음절 5%), 장모음 2음절 계산, 자음군 희소 가중치가 자동 적용됩니다.</p>
+
+        <div class="gen-box">
+          <div class="gen-word" id="wordDisplay">—</div>
+          <div class="gen-ipa" id="ipaDisplay" title="클릭 시 IPA 복사">/ — /</div>
+          <div class="gen-meta" id="metaDisplay">아래 버튼을 눌러 새 단어를 생성하세요</div>
+          <div class="dup-warn" id="dupWarn">⚠ 이미 단어장에 등록된 단어입니다!</div>
+        </div>
+
+        <button class="btn-primary" id="generateBtn">새 단어 생성하기</button>
+      </div>
+
+      <div class="card">
+        <h2>단어 확정 및 구글 시트 등록</h2>
+        <p class="desc">생성된 단어를 그대로 쓰거나 직접 수정한 뒤 의미와 품사를 입력해 팀 단어장에 등록하세요.</p>
+
+        <div class="form-grid">
+          <div>
+            <label>단어 표기 (직접 수정 가능)</label>
+            <input type="text" id="inputWord" placeholder="예: stxapo" />
+          </div>
+          <div>
+            <label>IPA 발음 (자동 변환)</label>
+            <input type="text" id="inputIpa" placeholder="/stxapo/" />
+          </div>
+          <div>
+            <label>품사 / 분류</label>
+            <select id="inputPos">
+              <option value="명사 (생물)">명사 (생물)</option>
+              <option value="명사 (무생물)">명사 (무생물)</option>
+              <option value="동사 어간">동사 어간</option>
+              <option value="형용사">형용사</option>
+              <option value="부사 / 수사">부사 / 수사</option>
+              <option value="기능어 / 조사">기능어 / 조사</option>
+            </select>
+          </div>
+          <div>
+            <label>작성자</label>
+            <input type="text" id="inputAuthor" placeholder="이름" />
+          </div>
+          <div class="form-full">
+            <label>한국어 뜻 *</label>
+            <input type="text" id="inputMeaning" placeholder="예: 해류, 발광 포자, 깊다" />
+          </div>
+          <div class="form-full">
+            <label>어원 / 문자 메모 (선택)</label>
+            <input type="text" id="inputNote" placeholder="예: 스와데시 기초 어휘, 첫음절 상형 기호 배정" />
+          </div>
+          <div class="form-full">
+            <button class="btn-secondary" id="submitWordBtn">＋ 팀 단어장에 등록하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0;">확정 단어장 (<span id="dictCount">0</span>단어)</h2>
+          <button class="sync-badge" id="refreshDictBtn">↻ 새로고침</button>
+        </div>
+        <input type="text" id="searchDict" placeholder="단어 또는 한국어 뜻 검색..." style="margin-bottom:10px;" />
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>단어</th>
+                <th>IPA</th>
+                <th>품사</th>
+                <th>뜻</th>
+                <th>비고 / 작성자</th>
+              </tr>
+            </thead>
+            <tbody id="dictTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: 150음절 문자 설계 시트
+    ========================================== -->
+    <section class="tab-panel" id="tab-script">
+      <div class="card">
+        <h2>문자 설계 원리: 스와데시 두음 + 이체자</h2>
+        <p class="desc">975개 전체 음절 중 <strong>평음·경음·격음</strong>과 <strong>장단음·이중모음</strong>을 이체자(Allograph)로 묶어 <strong>대표 150음절(30어두 × 5단모음)</strong>만 상형 기호로 디자인합니다. 문법 격조사 16개는 별도 상징 접사로 블록 주변에 결합합니다.</p>
+        <div class="pill-row">
+          <div class="pill"><strong>경음 이체자:</strong> 이중선/두꺼운 윤곽</div>
+          <div class="pill"><strong>격음 이체자:</strong> 우측 상단 기류 파동</div>
+          <div class="pill"><strong>장모음 이체자:</strong> 하단 발광 점 2개(··)</div>
+        </div>
+        <input type="text" id="searchSyllable" placeholder="음절 검색 (예: fxa, spu, khu, 042)..." />
+        <div class="syllable-grid" id="syllableGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 4: 회의 안건 & TO-DO LIST
+    ========================================== -->
+    <section class="tab-panel" id="tab-todo">
+      <div class="card">
+        <h2>프로젝트 진행 TO-DO LIST (체크 가능)</h2>
+        <div id="todoListContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>팀 회의 투표용 미확정 문법 6대 안건</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>안건</th>
+                <th>안 A (안정·교착어 표준)</th>
+                <th>안 B / C (인공어 특화 변형)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. 부가 격<br>(처격·구격)</td>
+                <td>후치사 부착<br><code>caxa-xka</code> (신전에서)</td>
+                <td><strong>안 B:</strong> 전치사 <code>xka caxa-fkoa</code><br><strong>안 C:</strong> 중간 삽입 <code>caxa-xka-skoa</code></td>
+              </tr>
+              <tr>
+                <td>2. 응답어 / 호격</td>
+                <td><code>saa</code>(예) / <code>xtuu</code>(아니오)<br>호격 <code>-kha</code></td>
+                <td><code>ha</code>(예) / <code>xtu</code>(아니오)<br>호격 무표지 (어간 단독)</td>
+              </tr>
+              <tr>
+                <td>3. 형용사 서술</td>
+                <td>수식 불변 + 계사 서술<br><code>sputa-fkoa capiksii ha-ppi</code></td>
+                <td>서술 시 직접 시제 결합<br><code>sputa-fkoa capi-ppi</code></td>
+              </tr>
+              <tr>
+                <td>4. 복문 연결</td>
+                <td>문두 접속부사<br><code>tsa, xtuka, ppoka, th'oka</code></td>
+                <td>동사 연결어미<br><code>-ka</code>(~하고), <code>-ppo</code>(~때문에)</td>
+              </tr>
+              <tr>
+                <td>5. 양태·조동사</td>
+                <td>동사 어간 뒤 접미사<br><code>-ssa-</code>(희망) <code>-kha-</code>(가능) <code>-th'u-</code>(의무)</td>
+                <td>본동사 뒤 보조동사 단어 분리</td>
+              </tr>
+              <tr>
+                <td>6. 수사 진법</td>
+                <td>10진법 (1~10 기본 수사)</td>
+                <td>마야식 20진법 (1~19 + 20 묶음)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>마야어·심해 세계관 특수 문법 제안안 (선택 도입)</h3>
+        <p class="desc">
+          • <strong>수 분류사:</strong> 판형 <code>ptha</code>(석판), 군집 <code>fxu</code>(발광균), 흐름 <code>kso</code>(해류), 개체 <code>tka</code>(아종족)<br>
+          • <strong>양도 불가능 소유:</strong> 신체·혈연·이름은 불변 전형격 <code>-ksii</code>만 허용, 사물은 일반 속격 <code>-ksaa~-ksoe</code> 사용<br>
+          • <strong>대구법 합성어(Difrasismo):</strong> 두 명사를 병치해 추상명사 조어 (예: <code>발광균+석판</code> = 역사/진리)<br>
+          • <strong>심해 증거성 어미:</strong> 시제 뒤에 <code>-fxi-</code>(시각 목격) / <code>-xko-</code>(수압 파동·전언) 구분
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 하단 내비게이션 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="tab-grammar">
+      <span class="icon">📜</span>문법 백서
+    </button>
+    <button class="nav-btn" data-target="tab-generator">
+      <span class="icon">🧬</span>생성기·단어장
+    </button>
+    <button class="nav-btn" data-target="tab-script">
+      <span class="icon">💠</span>150음절·문자
+    </button>
+    <button class="nav-btn" data-target="tab-todo">
+      <span class="icon">☑️</span>안건·TODO
+    </button>
+  </nav>
+
+  <!-- 구글 시트 연동 설정 모달 -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <h2 style="color:var(--glow); font-size:1.05rem; margin-bottom:8px;">구글 시트(Apps Script) 연동 설정</h2>
+      <p class="desc">배포한 Google Apps Script 웹 앱 URL을 붙여넣으면 팀원 전체가 실시간으로 단어장을 공유합니다. 비워두면 현재 기기 브라우저에 임시 저장됩니다.</p>
+      <label>Apps Script 웹 앱 URL (https://script.google.com/macros/s/.../exec)</label>
+      <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:12px;" />
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" id="saveGasUrlBtn" style="flex:1;">저장 및 동기화</button>
+        <button class="btn-secondary" id="closeSyncModalBtn" style="flex:0.5;">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 0. 기본 데이터 (확정 12단어 + 두음 원리 매칭)
+    // ==========================================
+    const INITIAL_WORDS = [
+      { word: "fxatii", ipa: "/fxatiː/", pos: "명사 (무생물)", meaning: "빛, 발광", note: "첫음절 fxa → 발광 포자 상형 기호", author: "팀 확정" },
+      { word: "sputa", ipa: "/sputa/", pos: "명사 (무생물)", meaning: "석판", note: "첫음절 spu → 사각 석판 상형 기호", author: "팀 확정" },
+      { word: "stxapo", ipa: "/stxapo/", pos: "명사 (무생물)", meaning: "심해 도시", note: "3자음군 stx 결합 예시", author: "팀 확정" },
+      { word: "khusa", ipa: "/kʰusa/", pos: "명사 (생물)", meaning: "사람, 심해 아종족", note: "첫음절 khu → 아종족 측면 기호", author: "팀 확정" },
+      { word: "hiha", ipa: "/hiha/", pos: "명사 (무생물)", meaning: "물, 심해", note: "첫음절 hi → 물결 상형 기호", author: "팀 확정" },
+      { word: "caxa", ipa: "/tɕaxa/", pos: "명사 (무생물)", meaning: "신전, 성소", note: "첫음절 ca → 계단식 신전 기호", author: "팀 확정" },
+      { word: "ksuksa", ipa: "/ksuksa/", pos: "명사 (무생물)", meaning: "역병, 저주", note: "멸망 서사 핵심 어휘", author: "팀 확정" },
+      { word: "ha-", ipa: "/ha/", pos: "동사 어간", meaning: "있다, 존재하다 (~이다)", note: "계사 겸용", author: "팀 확정" },
+      { word: "fxa-", ipa: "/fxa/", pos: "동사 어간", meaning: "비추다, 발광하다", note: "빛(fxatii)과 어근 공유", author: "팀 확정" },
+      { word: "ca-", ipa: "/tɕa/", pos: "동사 어간", meaning: "가다, 헤엄치다", note: "이동 동사", author: "팀 확정" },
+      { word: "spuxa-", ipa: "/spuxa/", pos: "동사 어간", meaning: "읽다, 기록하다", note: "석판(sputa) 파생 어근", author: "팀 확정" },
+      { word: "capiksii", ipa: "/tɕapiksiː/", pos: "형용사", meaning: "신성한, 오래된", note: "전형격 -ksii 내장", author: "팀 확정" }
+    ];
+
+    const ACROPHONIC_ANCHORS = {
+      "fxa": "fxatii (빛)",
+      "spu": "sputa (석판)",
+      "khu": "khusa (사람)",
+      "hi":  "hiha (물/심해)",
+      "ca":  "caxa (신전)",
+      "ksu": "ksuksa (역병)",
+      "stxa":"stxapo (도시)",
+      "ha":  "ha- (존재)"
+    };
+
+    const TODO_ITEMS = [
+      "1단계: 팀 회의에서 미확정 문법 6대 안건(부가 격, 응답어, 복문 등) 투표 확정",
+      "2단계: 스와데시 기초 어휘 50개 선정 후 빈출 음절에 두음 상형 기호 배정",
+      "3단계: 150음절 대표 기호 및 16개 격조사 상징 접사 디자인 분담",
+      "4단계: 랜덤 생성기 + 구글 시트 연동으로 기초 회화용 어휘 80개 확장",
+      "5단계: 기초 회화 1~4과 예문 작성 및 발광 석판 마야식 블록 아트워크 제작"
+    ];
+
+    // ==========================================
+    // 1. 정자법 ↔ IPA 변환기 (th', 경음, 격음, 장모음 정확 처리)
+    // ==========================================
+    const GRAPHEME_TO_IPA = [
+      ["th'", "θ"],
+      ["aa", "aː"], ["ee", "eː"], ["ii", "iː"], ["oo", "oː"], ["uu", "uː"],
+      ["ae", "ae"], ["oa", "oa"], ["oe", "oe"],
+      ["pp", "p\u0348"], ["ph", "pʰ"],
+      ["tt", "t\u0348"], ["th", "tʰ"],
+      ["kk", "k\u0348"], ["kh", "kʰ"],
+      ["cc", "tɕ\u0348"], ["ch", "tɕʰ"], ["tc", "tʃ"], ["ts", "ts"],
+      ["ss", "s\u0348"], ["sh", "ʃ"],
+      ["p", "p"], ["t", "t"], ["k", "k"], ["c", "tɕ"],
+      ["f", "f"], ["s", "s"], ["x", "x"], ["h", "h"],
+      ["a", "a"], ["e", "e"], ["i", "i"], ["o", "o"], ["u", "u"]
+    ];
+
+    function orthoToIpa(str) {
+      const clean = str.trim().toLowerCase().replace(/-$/, "");
+      if (!clean) return "/ — /";
+      let i = 0;
+      let out = "";
+      while (i < clean.length) {
+        let matched = false;
+        for (const [g, ipa] of GRAPHEME_TO_IPA) {
+          if (clean.startsWith(g, i)) {
+            out += ipa;
+            i += g.length;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          out += clean[i];
+          i += 1;
+        }
+      }
+      return `/${out}/`;
+    }
+
+    // ==========================================
+    // 2. 랜덤 단어 생성 로직
+    // ==========================================
+    const CONFIG = {
+      syllableWeights: [
+        { value: 1, weight: 30 },
+        { value: 2, weight: 50 },
+        { value: 3, weight: 15 },
+        { value: 4, weight: 5 }
+      ],
+      initialOnsetWeights: [
+        { value: "CV", weight: 55 },
+        { value: "CCV", weight: 22 },
+        { value: "CCCV", weight: 8 },
+        { value: "V", weight: 15 }
+      ],
+      medialOnsetWeights: [
+        { value: "CV", weight: 68 },
+        { value: "CCV", weight: 24 },
+        { value: "CCCV", weight: 8 }
+      ],
+      longVowelChance: 0.28,
+      singleConsonants: ["p","pp","ph","t","tt","th","k","kk","kh","ts","c","cc","ch","tc","f","th'","s","ss","sh","x","h"],
+      ccvFirst: ["s","f","th'","sh","x"],
+      ccvSecond: ["p","t","k","ts","c"],
+      cccvFirst: ["s","sh"],
+      cccvSecond: ["p","t","k"],
+      cccvThird: ["f","th'","x","h"],
+      shortVowels: ["a","e","i","o","u"],
+      longVowels: ["aa","ee","ii","oo","uu"]
+    };
+
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    function pickWeighted(items) {
+      const total = items.reduce((s, x) => s + x.weight, 0);
+      let r = Math.random() * total;
+      for (const item of items) {
+        if (r < item.weight) return item.value;
+        r -= item.weight;
+      }
+      return items[items.length - 1].value;
+    }
+
+    function buildOnset(isFirst) {
+      const type = pickWeighted(isFirst ? CONFIG.initialOnsetWeights : CONFIG.medialOnsetWeights);
+      if (type === "V") return "";
+      if (type === "CV") return pickRandom(CONFIG.singleConsonants);
+      if (type === "CCV") return pickRandom(CONFIG.ccvFirst) + pickRandom(CONFIG.ccvSecond);
+      return pickRandom(CONFIG.cccvFirst) + pickRandom(CONFIG.cccvSecond) + pickRandom(CONFIG.cccvThird);
+    }
+
+    function generateWord() {
+      const target = pickWeighted(CONFIG.syllableWeights);
+      let rem = target;
+      const parts = [];
+      while (rem > 0) {
+        const onset = buildOnset(parts.length === 0);
+        if (rem >= 2 && Math.random() < CONFIG.longVowelChance) {
+          parts.push(onset + pickRandom(CONFIG.longVowels));
+          rem -= 2;
+        } else {
+          parts.push(onset + pickRandom(CONFIG.shortVowels));
+          rem -= 1;
+        }
+      }
+      const word = parts.join("");
+      return { word, ipa: orthoToIpa(word), breakdown: parts.join(" · "), count: target };
+    }
+
+    // ==========================================
+    // 3. 단어장 상태 관리 및 Google Sheets 연동
+    // ==========================================
+    let dictionary = [];
+    let gasUrl = localStorage.getItem("conlang_gas_url") || "https://script.google.com/macros/s/AKfycbw1EV_RGbwGFe_5RgB8dnSvEO5I5zTal5A_C8mCyCOLMiS3DVzxgSUPoR1MtCrPnxh4/exec";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("openSyncModalBtn");
+      if (gasUrl) {
+        badge.textContent = "🟢 시트 연동됨";
+        badge.classList.add("connected");
+      } else {
+        badge.textContent = "⚙ 시트 연동 설정";
+        badge.classList.remove("connected");
+      }
+    }
+
+    async function loadDictionary() {
+      const localSaved = JSON.parse(localStorage.getItem("conlang_local_dict") || "[]");
+      dictionary = [...INITIAL_WORDS, ...localSaved];
+
+      if (gasUrl) {
+        try {
+          const res = await fetch(gasUrl);
+          const remoteRows = await res.json();
+          if (Array.isArray(remoteRows)) {
+            const existingSet = new Set(INITIAL_WORDS.map(w => w.word.replace(/-$/, "")));
+            const merged = [...INITIAL_WORDS];
+            remoteRows.forEach(row => {
+              if (row.word && !existingSet.has(row.word.replace(/-$/, ""))) {
+                merged.push(row);
+                existingSet.add(row.word.replace(/-$/, ""));
+              }
+            });
+            dictionary = merged;
+          }
+        } catch (err) {
+          showToast("시트 불러오기 실패 (로컬 데이터 표시 중)");
+        }
+      }
+      renderDictionary();
+    }
+
+    function renderDictionary() {
+      const query = document.getElementById("searchDict").value.trim().toLowerCase();
+      const tbody = document.getElementById("dictTableBody");
+      const filtered = dictionary.filter(item =>
+        item.word.toLowerCase().includes(query) ||
+        item.meaning.toLowerCase().includes(query) ||
+        item.pos.toLowerCase().includes(query)
+      );
+
+      document.getElementById("dictCount").textContent = dictionary.length;
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><code>${item.word}</code></td>
+          <td style="color:var(--ipa);">${item.ipa}</td>
+          <td>${item.pos}</td>
+          <td style="text-align:left; font-weight:600;">${item.meaning}</td>
+          <td style="text-align:left; color:var(--muted); font-size:0.76rem;">${item.note || "-"} ${item.author ? `(${item.author})` : ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    function checkDuplicate(word) {
+      const clean = word.trim().toLowerCase().replace(/-$/, "");
+      const exists = dictionary.some(d => d.word.toLowerCase().replace(/-$/, "") === clean);
+      document.getElementById("dupWarn").style.display = exists ? "block" : "none";
+      return exists;
+    }
+
+    // ==========================================
+    // 4. 150음절 문자 설계 시트 렌더링
+    // ==========================================
+    const REP_ONSETS = [
+      "Ø (V)", "p", "t", "k", "ts", "c", "tc", "f", "th'", "s", "sh", "x", "h",
+      "sp", "st", "sk", "sts", "sc", "fp", "ft", "fk", "fts", "fc",
+      "ks", "pk", "kp", "fkh",
+      "spf", "stx", "skh"
+    ];
+    const SHORT_VOWELS = ["a", "e", "i", "o", "u"];
+
+    function renderSyllableGrid() {
+      const query = document.getElementById("searchSyllable").value.trim().toLowerCase();
+      const grid = document.getElementById("syllableGrid");
+      let html = "";
+      let idx = 1;
+
+      for (const onset of REP_ONSETS) {
+        const cleanOnset = onset === "Ø (V)" ? "" : onset;
+        for (const v of SHORT_VOWELS) {
+          const syl = cleanOnset + v;
+          const numStr = String(idx).padStart(3, "0");
+          const anchor = ACROPHONIC_ANCHORS[syl];
+          if (!query || syl.includes(query) || numStr.includes(query) || (anchor && anchor.toLowerCase().includes(query))) {
+            html += `
+              <div class="syl-card ${anchor ? "anchored" : ""}">
+                <div class="syl-num">#${numStr}</div>
+                <div class="syl-main">${syl}</div>
+                <div class="syl-ipa">${orthoToIpa(syl)}</div>
+                <div class="syl-glyph-box">${anchor ? anchor : "기호 여백"}</div>
+              </div>
+            `;
+          }
+          idx++;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    // ==========================================
+    // 5. TO-DO 체크리스트 렌더링
+    // ==========================================
+    function renderTodos() {
+      const saved = JSON.parse(localStorage.getItem("conlang_todos") || "{}");
+      const container = document.getElementById("todoListContainer");
+      container.innerHTML = TODO_ITEMS.map((text, i) => `
+        <label class="todo-item">
+          <input type="checkbox" data-idx="${i}" ${saved[i] ? "checked" : ""} />
+          <span>${text}</span>
+        </label>
+      `).join("");
+
+      container.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", () => {
+          saved[cb.dataset.idx] = cb.checked;
+          localStorage.setItem("conlang_todos", JSON.stringify(saved));
+        });
+      });
+    }
+
+    // ==========================================
+    // 6. 이벤트 바인딩
+    // ==========================================
+    // 탭 전환
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // 단어 생성 버튼
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      const res = generateWord();
+      document.getElementById("wordDisplay").textContent = res.word;
+      document.getElementById("ipaDisplay").textContent = res.ipa;
+      document.getElementById("metaDisplay").innerHTML = `음절 분해: <span>${res.breakdown}</span> &nbsp;|&nbsp; <span>${res.count}음절</span>`;
+
+      document.getElementById("inputWord").value = res.word;
+      document.getElementById("inputIpa").value = res.ipa;
+      checkDuplicate(res.word);
+    });
+
+    // 단어 직접 수정 시 IPA 자동 동기화
+    document.getElementById("inputWord").addEventListener("input", (e) => {
+      const val = e.target.value;
+      document.getElementById("inputIpa").value = orthoToIpa(val);
+      checkDuplicate(val);
+    });
+
+    // IPA 클릭 복사
+    document.getElementById("ipaDisplay").addEventListener("click", () => {
+      const ipa = document.getElementById("ipaDisplay").textContent;
+      if (ipa && ipa !== "/ — /") {
+        navigator.clipboard.writeText(ipa);
+        showToast(`IPA 복사됨: ${ipa}`);
+      }
+    });
+
+    // 단어 등록
+    document.getElementById("submitWordBtn").addEventListener("click", async () => {
+      const word = document.getElementById("inputWord").value.trim();
+      const ipa = document.getElementById("inputIpa").value.trim() || orthoToIpa(word);
+      const pos = document.getElementById("inputPos").value;
+      const meaning = document.getElementById("inputMeaning").value.trim();
+      const note = document.getElementById("inputNote").value.trim();
+      const author = document.getElementById("inputAuthor").value.trim();
+
+      if (!word || !meaning) {
+        showToast("단어 표기와 한국어 뜻을 입력해 주세요.");
+        return;
+      }
+      if (checkDuplicate(word)) {
+        showToast("이미 등록된 단어입니다. 다른 단어를 선택하세요.");
+        return;
+      }
+
+      const entry = { word, ipa, pos, meaning, note, author };
+      const btn = document.getElementById("submitWordBtn");
+      btn.disabled = true;
+      btn.textContent = "등록 중...";
+
+      if (gasUrl) {
+        try {
+          const res = await fetch(gasUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(entry)
+          });
+          const data = await res.json();
+          if (data.status === "duplicate") {
+            showToast("시트에 이미 동일한 단어가 존재합니다!");
+          } else {
+            showToast(`"${word}" 구글 시트 등록 완료!`);
+            await loadDictionary();
+          }
+        } catch (err) {
+          showToast("시트 전송 오류 — 로컬에 임시 저장했습니다.");
+          const localSaved = JSON.parse(localStorage.getItem("conlang_local_dict") || "[]");
+          localSaved.push(entry);
+          localStorage.setItem("conlang_local_dict", JSON.stringify(localSaved));
+          await loadDictionary();
+        }
+      } else {
+        const localSaved = JSON.parse(localStorage.getItem("conlang_local_dict") || "[]");
+        localSaved.push(entry);
+        localStorage.setItem("conlang_local_dict", JSON.stringify(localSaved));
+        await loadDictionary();
+        showToast(`"${word}" 로컬 단어장에 저장됨 (시트 연동 전)`);
+      }
+
+      document.getElementById("inputMeaning").value = "";
+      document.getElementById("inputNote").value = "";
+      btn.disabled = false;
+      btn.textContent = "＋ 팀 단어장에 등록하기";
+    });
+
+    // 검색 & 새로고침
+    document.getElementById("searchDict").addEventListener("input", renderDictionary);
+    document.getElementById("refreshDictBtn").addEventListener("click", () => {
+      loadDictionary();
+      showToast("단어장 동기화 완료");
+    });
+    document.getElementById("searchSyllable").addEventListener("input", renderSyllableGrid);
+
+    // 모달 제어
+    const modal = document.getElementById("syncModal");
+    document.getElementById("openSyncModalBtn").addEventListener("click", () => {
+      document.getElementById("gasUrlInput").value = gasUrl;
+      modal.classList.add("open");
+    });
+    document.getElementById("closeSyncModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("saveGasUrlBtn").addEventListener("click", () => {
+      gasUrl = document.getElementById("gasUrlInput").value.trim();
+      localStorage.setItem("conlang_gas_url", gasUrl);
+      updateSyncBadge();
+      modal.classList.remove("open");
+      loadDictionary();
+      showToast(gasUrl ? "구글 시트 연동이 저장되었습니다." : "연동 URL이 해제되었습니다.");
+    });
+
+    // 초기화
+    updateSyncBadge();
+    renderSyllableGrid();
+    renderTodos();
+    loadDictionary();
+  </script>
+</body>
+</html>
