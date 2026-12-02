@@ -1,7 +1,7 @@
 // ==========================================
 // 0. 구글 시트 웹 앱 URL 설정 (여기에 본인 URL을 고정해 두면 팀원 전원 자동 연동)
 // ==========================================
-const DEFAULT_GAS_URL = "";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw1EV_RGbwGFe_5RgB8dnSvEO5I5zTal5A_C8mCyCOLMiS3DVzxgSUPoR1MtCrPnxh4/exec";
 
 const INITIAL_WORDS = [
   { word: "fxatii", ipa: "/fxatiː/", pos: "명사 (무생물)", meaning: "빛, 발광", note: "첫음절 fxa → 발광 포자 상형 기호", author: "팀 확정" },
